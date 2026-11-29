@@ -4,181 +4,1189 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Genshin Optimizer</title>
-<style>
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;600;700;800&display=swap');
+<title>Teyvat Build Studio</title>
 
+<style>
 :root {
-  --bg:#0d1018; --panel:#171c27; --panel2:#202737;
-  --border:#2c3547; --text:#edf1f9; --muted:#98a3b7;
-  --gold:#d8ba7a; --gold2:#a98c55;
+  --bg:#10131b;
+  --panel:#191e29;
+  --panel2:#222a37;
+  --text:#f0f2f8;
+  --muted:#9ba8bb;
+  --accent:#86b7ff;
+  --border:#303b4d;
+  --gold:#e8c987;
 }
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif}
-button,input,select{font:inherit}
-button{cursor:pointer;color:inherit}
-.app{min-height:100vh;display:flex}
-.sidebar{width:245px;background:#11151e;border-right:1px solid var(--border);position:fixed;inset:0 auto 0 0;padding:24px 15px;display:flex;flex-direction:column;z-index:5}
-.brand{display:flex;align-items:center;gap:12px;padding:4px 10px 30px}
-.logo{height:42px;width:42px;border-radius:12px;background:#302b28;border:1px solid #68583b;display:grid;place-items:center;color:var(--gold);font-size:23px}
-.brand b{font-family:Manrope;letter-spacing:2px;font-size:15px}
-.brand small{display:block;color:var(--gold);letter-spacing:3px;font-size:10px;margin-top:3px}
-.label{font-size:10px;color:#758198;letter-spacing:1.5px;padding:0 10px 12px}
-.nav{border:0;background:transparent;color:#aab4c5;padding:12px;display:flex;align-items:center;gap:12px;border-radius:9px;margin:3px 0;text-align:left;font-size:13px}
-.nav:hover,.nav.active{background:#252c3a;color:#fff}
-.nav.active{box-shadow:inset 2px 0 var(--gold)}
-.navIcon{width:20px;text-align:center;font-size:16px}
-.profile{margin-top:auto;border-top:1px solid var(--border);padding:13px 8px;display:flex;align-items:center;gap:10px}
-.avatar{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#333649;border:1px solid #77708a;color:#e4d0a4}
-.profile b{font-size:12px}.profile small{display:block;font-size:10px;color:var(--muted);margin-top:3px}
-.main{margin-left:245px;width:calc(100% - 245px)}
-.topbar{height:65px;border-bottom:1px solid #252c38;display:flex;align-items:center;justify-content:space-between;padding:0 30px;background:#10141d}
-.breadcrumb{font-size:12px;color:#8994a7}.breadcrumb strong{color:#e7ebf4}
-.tag{border:1px solid #3a4a3e;color:#b7d1bc;padding:5px 9px;border-radius:20px;font-size:10px}
-.page{max-width:1250px;margin:auto;padding:28px}
-.hero{padding:34px;border-radius:17px;border:1px solid #383747;background:radial-gradient(circle at 85% 35%,#47405b66,transparent 35%),linear-gradient(110deg,#1b202d,#191a25);min-height:250px;position:relative;overflow:hidden}
-.hero .eyebrow{color:var(--gold);font-size:10px;letter-spacing:2px}
-.hero h1{font:800 34px Manrope;line-height:1.2;margin:16px 0}
-.hero h1 span{color:var(--gold)}
-.hero p{color:#abb4c4;font-size:13px;max-width:480px;line-height:1.7}
-.heroMark{position:absolute;right:8%;top:15%;font-size:140px;color:#d6bb7b22;text-shadow:0 0 50px #d6bb7b15}
-.btn{border:0;border-radius:8px;padding:10px 14px;font-size:12px;font-weight:700;background:linear-gradient(110deg,#ddc286,#b2945e);color:#191a20;display:inline-flex;align-items:center;gap:8px}
-.btn.secondary{background:#252d3c;border:1px solid #394458;color:#e4eaf4}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin:20px 0}
-.stat{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:17px}
-.stat label{font-size:10px;color:#8995a8;letter-spacing:1px}
-.stat strong{display:block;font:700 25px Manrope;margin-top:9px}
-.stat strong small{font-size:12px;color:var(--muted)}
-.stat .ico{float:right;color:var(--gold);font-size:19px}
-.head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:25px 0 16px}
-.head h2{font:700 20px Manrope;margin:0}
-.head p{color:var(--muted);font-size:12px;margin:6px 0 0}
-.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
-.quickCard{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:16px;text-align:left}
-.quickCard:hover{border-color:var(--gold2);transform:translateY(-2px)}
-.quickCard .qico{font-size:22px;color:var(--gold);margin-bottom:12px}
-.quickCard b{font-size:13px;display:block}
-.quickCard small{color:var(--muted);font-size:10px;display:block;margin-top:7px;line-height:1.5}
-.note{background:#1d2330;border:1px solid #343e50;padding:13px 15px;border-radius:10px;margin-top:18px;color:#c9b888;font-size:12px;line-height:1.6}
-.toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:16px 0}
-.search{display:flex;gap:9px;align-items:center;background:var(--panel);border:1px solid var(--border);border-radius:9px;padding:10px 12px;max-width:430px;flex:1}
-.search input{border:0;background:transparent;outline:0;color:white;width:100%;font-size:12px}
-.count{font-size:12px;color:var(--gold)}
-.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
-.card{border:1px solid var(--border);border-radius:11px;background:#171c27;padding:8px;text-align:left}
-.card.owned{border-color:#c9ac70;box-shadow:0 0 0 1px #c9ac7022}
-.portrait{height:126px;border-radius:8px;position:relative;display:grid;place-items:center;overflow:hidden;background:linear-gradient(140deg,#303448,#181b27)}
-.portrait .symbol{font-size:42px;opacity:.85;text-shadow:0 0 25px #fff2}
-.portrait .elem{position:absolute;left:8px;top:7px;font-size:15px}
-.portrait .stars{position:absolute;bottom:5px;color:#d7ba76;letter-spacing:1px;font-size:10px}
-.portrait .check{position:absolute;right:7px;top:7px;background:var(--gold);color:#171820;width:19px;height:19px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:bold}
-.cardInfo{padding:8px 2px 2px}.cardInfo b{font-size:12px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cardInfo small{display:block;font-size:10px;color:var(--muted);margin-top:5px}
-.teamBox{background:var(--panel);border:1px solid var(--border);border-radius:13px;padding:20px;max-width:750px}
-.teamBox label{font-size:12px;font-weight:700}
-select{display:block;background:#242c3b;border:1px solid #3b4659;border-radius:8px;color:white;padding:11px;width:100%;max-width:420px;margin-top:9px}
-.teamSlots{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:17px 0}
-.slot{border:1px solid var(--border);background:#222a39;border-radius:10px;padding:12px;text-align:center;min-height:100px}
-.slot .num{font-size:9px;color:#8692a7}
-.slot .name{font-size:12px;font-weight:700;margin-top:10px}
-.slot .element{font-size:19px;margin-top:6px}
-.result{border-top:1px solid var(--border);margin-top:18px;padding-top:15px}
-.result h3{font-size:14px}
-.muted{color:var(--muted);font-size:11px}
-.empty{text-align:center;padding:45px 15px;border:1px dashed #394457;border-radius:12px;color:var(--muted)}
-.empty h3{color:white;font-size:16px}
-.mobileMenu{display:none}
-@media(max-width:1050px){.grid{grid-template-columns:repeat(4,1fr)}.quick{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:720px){
-.sidebar{transform:translateX(-100%);transition:.2s}.sidebar.open{transform:translateX(0);box-shadow:15px 0 50px #0008}
-.main{margin:0;width:100%}.topbar{height:58px;padding:0 15px}.mobileMenu{display:block;border:0;background:none;color:white}
-.page{padding:16px}.hero{padding:24px}.hero h1{font-size:27px}.heroMark{right:-35px;opacity:.3}
-.stats{gap:8px}.stat{padding:12px}.stat label{font-size:8px}.stat strong{font-size:20px}
-.grid{grid-template-columns:repeat(3,1fr);gap:8px}.portrait{height:100px}
-.teamSlots{grid-template-columns:repeat(2,1fr)}
+
+* { box-sizing:border-box; }
+
+body {
+  margin:0;
+  font-family:Arial,Helvetica,sans-serif;
+  background:var(--bg);
+  color:var(--text);
 }
-@media(max-width:420px){.grid{grid-template-columns:repeat(2,1fr)}.quick{gap:8px}.hero h1{font-size:24px}}
+
+button,input,select {
+  font:inherit;
+}
+
+button {
+  cursor:pointer;
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:10px 14px;
+  color:var(--text);
+  background:var(--panel2);
+}
+
+button:hover {
+  border-color:var(--accent);
+}
+
+button.active {
+  background:var(--accent);
+  color:#101722;
+}
+
+header {
+  padding:18px 24px;
+  border-bottom:1px solid var(--border);
+  background:#151a24;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+}
+
+.logo {
+  font-size:22px;
+  font-weight:bold;
+  color:var(--gold);
+}
+
+.layout {
+  display:flex;
+  min-height:calc(100vh - 70px);
+}
+
+.sidebar {
+  width:220px;
+  padding:18px;
+  border-right:1px solid var(--border);
+  background:#151a24;
+  flex-shrink:0;
+}
+
+.nav {
+  width:100%;
+  margin-bottom:8px;
+  text-align:left;
+  background:transparent;
+}
+
+main {
+  flex:1;
+  padding:24px;
+  min-width:0;
+}
+
+.page { display:none; }
+.page.active { display:block; }
+
+.hero {
+  background:linear-gradient(130deg,#24364e,#342d48);
+  border:1px solid var(--border);
+  padding:28px;
+  border-radius:18px;
+  margin-bottom:20px;
+}
+
+.hero h1 {
+  margin-top:0;
+  font-size:30px;
+}
+
+.muted { color:var(--muted); }
+
+.stats {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(120px,1fr));
+  gap:12px;
+  margin:20px 0;
+}
+
+.stat {
+  background:var(--panel);
+  border:1px solid var(--border);
+  padding:18px;
+  border-radius:14px;
+}
+
+.stat strong {
+  font-size:26px;
+  display:block;
+  margin-top:8px;
+}
+
+.panel {
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:18px;
+  margin-bottom:18px;
+}
+
+.toolbar {
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  margin:14px 0;
+}
+
+input,select {
+  color:var(--text);
+  background:var(--panel);
+  border:1px solid var(--border);
+  padding:11px;
+  border-radius:10px;
+  min-width:130px;
+}
+
+input[type="search"] {
+  flex:1;
+  min-width:220px;
+}
+
+.grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(155px,1fr));
+  gap:13px;
+}
+
+.card {
+  position:relative;
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:14px;
+  overflow:hidden;
+  cursor:pointer;
+  transition:.15s;
+}
+
+.card:hover {
+  transform:translateY(-3px);
+  border-color:var(--accent);
+}
+
+.card.owned {
+  border:2px solid #78d9a5;
+}
+
+.card img {
+  width:100%;
+  height:185px;
+  object-fit:cover;
+  object-position:top;
+  background:#293344;
+}
+
+.card-info {
+  padding:11px;
+}
+
+.card-info strong {
+  display:block;
+  margin-bottom:7px;
+}
+
+.card-info small {
+  color:var(--muted);
+}
+
+.owned-badge {
+  position:absolute;
+  top:9px;
+  right:9px;
+  background:#60c992;
+  color:#102219;
+  padding:5px 8px;
+  border-radius:20px;
+  font-size:12px;
+  font-weight:bold;
+}
+
+.filters {
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+}
+
+.filters select {
+  flex:1;
+}
+
+.team-grid {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:12px;
+}
+
+.team-slot {
+  min-height:190px;
+  background:var(--panel2);
+  border:1px dashed #52627a;
+  border-radius:14px;
+  padding:12px;
+  text-align:center;
+}
+
+.team-slot img {
+  width:100%;
+  height:135px;
+  object-fit:contain;
+}
+
+.team-slot select {
+  width:100%;
+  margin-top:8px;
+}
+
+.notice {
+  padding:12px;
+  background:#293449;
+  border-radius:10px;
+  color:#c7d7f4;
+  margin:12px 0;
+}
+
+.warning {
+  background:#493b28;
+  color:#ffdc9b;
+}
+
+.empty {
+  color:var(--muted);
+  padding:25px;
+  text-align:center;
+}
+
+.row {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+}
+
+footer {
+  text-align:center;
+  color:var(--muted);
+  padding:30px;
+}
+
+@media(max-width:850px) {
+  .layout { display:block; }
+  .sidebar {
+    width:100%;
+    display:flex;
+    overflow:auto;
+    border-right:none;
+    border-bottom:1px solid var(--border);
+    gap:5px;
+  }
+  .nav {
+    width:auto;
+    white-space:nowrap;
+    margin:0;
+  }
+  main { padding:15px; }
+  .stats { grid-template-columns:repeat(2,1fr); }
+  .team-grid { grid-template-columns:repeat(2,1fr); }
+}
+
+@media(max-width:480px) {
+  .grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .card img { height:150px; }
+  .hero h1 { font-size:24px; }
+}
 </style>
 </head>
+
 <body>
-<div class="app">
-<aside class="sidebar" id="sidebar">
-  <div class="brand"><div class="logo">✦</div><div><b>GENSHIN</b><small>OPTIMIZER</small></div></div>
-  <div class="label">KHÔNG GIAN CỦA BẠN</div>
-  <button class="nav active" data-page="home"><span class="navIcon">⌂</span>Tổng quan</button>
-  <button class="nav" data-page="characters"><span class="navIcon">♙</span>Nhân vật</button>
-  <button class="nav" data-page="weapons"><span class="navIcon">⚔</span>Vũ khí</button>
-  <button class="nav" data-page="artifacts"><span class="navIcon">✧</span>Thánh di vật</button>
-  <button class="nav" data-page="teams"><span class="navIcon">✦</span>Tối ưu đội hình</button>
-  <div class="profile"><div class="avatar">旅</div><div><b>Nhà Lữ Hành</b><small>Phiên bản thử nghiệm</small></div></div>
+
+<header>
+  <div class="logo">✦ TEYVAT BUILD STUDIO</div>
+  <div class="muted">Genshin Impact · Character & Team Planner</div>
+</header>
+
+<div class="layout">
+
+<aside class="sidebar">
+  <button class="nav active" data-page="home">⌂ Tổng quan</button>
+  <button class="nav" data-page="characters">♙ Kho nhân vật</button>
+  <button class="nav" data-page="teams">⚔ Xây dựng đội</button>
+  <button class="nav" data-page="weapons">⚔ Vũ khí</button>
+  <button class="nav" data-page="artifacts">◇ Thánh di vật</button>
 </aside>
-<section class="main">
-<header class="topbar"><button class="mobileMenu" onclick="toggleMenu()">☰</button><div class="breadcrumb">Không gian cá nhân / <strong id="crumb">Tổng quan</strong></div><span class="tag">● BẢN THỬ</span></header>
-<div class="page" id="page"></div>
-</section>
+
+<main>
+
+<!-- HOME -->
+
+<section id="home" class="page active">
+
+<div class="hero">
+  <h1>Chào mừng đến Teyvat ✦</h1>
+  <p>Quản lý nhân vật, xây dựng đội hình và lên kế hoạch tối ưu tài khoản Genshin Impact.</p>
+  <button onclick="goPage('characters')">Quản lý nhân vật →</button>
+  <button onclick="goPage('teams')">Xây đội hình →</button>
 </div>
+
+<div class="stats">
+  <div class="stat">
+    Nhân vật sở hữu
+    <strong id="statOwned">0</strong>
+  </div>
+  <div class="stat">
+    Nhân vật trong dữ liệu
+    <strong id="statTotal">...</strong>
+  </div>
+  <div class="stat">
+    Đội hình đã lưu
+    <strong id="statTeams">0</strong>
+  </div>
+  <div class="stat">
+    Vũ khí đã nhập
+    <strong id="statWeapons">0</strong>
+  </div>
+</div>
+
+<div class="panel">
+  <h2>Hướng dẫn sử dụng</h2>
+  <p>① Vào Kho nhân vật để đánh dấu nhân vật bạn đang sở hữu.</p>
+  <p>② Chọn nhiều nhân vật và lọc theo nguyên tố, vũ khí hoặc độ hiếm.</p>
+  <p>③ Vào Xây dựng đội để chọn 4 nhân vật hoặc khóa một nhân vật cố định.</p>
+  <p>④ Sau này có thể bổ sung dữ liệu vũ khí, thánh di vật và chỉ số để tối ưu sâu hơn.</p>
+</div>
+
+<div class="panel">
+  <h2>Nhân vật đã sở hữu</h2>
+  <div id="homeOwned" class="grid"></div>
+</div>
+
+</section>
+
+<!-- CHARACTERS -->
+
+<section id="characters" class="page">
+
+<h1>Kho nhân vật</h1>
+<p class="muted">Nhấn vào nhân vật để bật/tắt trạng thái sở hữu.</p>
+
+<div class="panel">
+
+<div class="toolbar">
+  <input type="search" id="searchCharacter" placeholder="Tìm tên nhân vật..." oninput="renderCharacters()">
+  <select id="filterElement" onchange="renderCharacters()">
+    <option value="">Tất cả nguyên tố</option>
+    <option value="Pyro">Hỏa</option>
+    <option value="Hydro">Thủy</option>
+    <option value="Anemo">Phong</option>
+    <option value="Electro">Lôi</option>
+    <option value="Cryo">Băng</option>
+    <option value="Geo">Nham</option>
+    <option value="Dendro">Thảo</option>
+  </select>
+
+  <select id="filterWeapon" onchange="renderCharacters()">
+    <option value="">Tất cả vũ khí</option>
+    <option value="Sword">Kiếm đơn</option>
+    <option value="Claymore">Trọng kiếm</option>
+    <option value="Polearm">Thương</option>
+    <option value="Catalyst">Pháp khí</option>
+    <option value="Bow">Cung</option>
+  </select>
+
+  <select id="filterRarity" onchange="renderCharacters()">
+    <option value="">Tất cả độ hiếm</option>
+    <option value="5">5★</option>
+    <option value="4">4★</option>
+  </select>
+</div>
+
+<div class="row">
+  <button onclick="selectFiltered(true)">Chọn tất cả kết quả</button>
+  <button onclick="selectFiltered(false)">Bỏ chọn kết quả</button>
+  <button onclick="clearOwned()">Xóa toàn bộ sở hữu</button>
+</div>
+
+<div class="notice" id="characterStatus">Đang tải dữ liệu nhân vật...</div>
+
+<p>
+  Đang chọn:
+  <strong id="ownedCount">0</strong>
+  /
+  <span id="totalCount">...</span>
+</p>
+
+<div id="characterGrid" class="grid"></div>
+
+</div>
+</section>
+
+<!-- TEAMS -->
+
+<section id="teams" class="page">
+
+<h1>Xây dựng đội hình</h1>
+
+<div class="panel">
+
+<h2>Đội hình tự chọn</h2>
+<p class="muted">Chọn 4 nhân vật từ kho bạn sở hữu.</p>
+
+<div class="team-grid" id="teamSlots"></div>
+
+<div class="toolbar">
+  <button onclick="saveTeam()">Lưu đội hình</button>
+  <button onclick="clearTeam()">Xóa lựa chọn</button>
+</div>
+
+</div>
+
+<div class="panel">
+
+<h2>Xây đội quanh nhân vật cố định</h2>
+
+<p>Chọn một nhân vật bạn muốn giữ cố định. Website sẽ tìm 3 nhân vật khác trong kho để tạo đội gợi ý.</p>
+
+<div class="toolbar">
+  <select id="fixedCharacter"></select>
+  <button onclick="suggestTeam()">Tìm đồng đội</button>
+</div>
+
+<div id="suggestion" class="team-grid"></div>
+
+<div class="notice warning">
+  Đây là phiên bản gợi ý đội hình sơ bộ dựa trên dữ liệu nhân vật và vai trò cơ bản.
+  Chưa phải thuật toán tối ưu meta, sát thương hoặc tương tác nguyên tố chuyên sâu.
+</div>
+
+</div>
+
+<div class="panel">
+<h2>Đội hình đã lưu</h2>
+<div id="savedTeams"></div>
+</div>
+
+</section>
+
+<!-- WEAPONS -->
+
+<section id="weapons" class="page">
+
+<h1>Kho vũ khí</h1>
+
+<div class="panel">
+<p>Phần quản lý vũ khí sẽ được phát triển tiếp.</p>
+
+<div class="toolbar">
+<input id="weaponName" placeholder="Tên vũ khí">
+<select id="weaponRarity">
+<option value="5">5★</option>
+<option value="4">4★</option>
+<option value="3">3★</option>
+<option value="2">2★</option>
+<option value="1">1★</option>
+</select>
+<input id="weaponLevel" type="number" placeholder="Cấp độ" min="1" max="90">
+<button onclick="addWeapon()">Thêm vũ khí</button>
+</div>
+
+<div id="weaponList"></div>
+</div>
+
+</section>
+
+<!-- ARTIFACTS -->
+
+<section id="artifacts" class="page">
+
+<h1>Kho thánh di vật</h1>
+
+<div class="panel">
+<p>Phần nhập và quản lý thánh di vật sẽ được phát triển tiếp.</p>
+
+<div class="toolbar">
+<input id="artifactName" placeholder="Tên bộ thánh di vật">
+<select id="artifactRarity">
+<option value="5">5★</option>
+<option value="4">4★</option>
+<option value="3">3★</option>
+</select>
+<input id="artifactLevel" type="number" placeholder="Cấp +0 đến +20" min="0" max="20">
+<button onclick="addArtifact()">Thêm thánh di vật</button>
+</div>
+
+<div id="artifactList"></div>
+</div>
+
+</section>
+
+</main>
+</div>
+
+<footer>
+Teyvat Build Studio · Fan-made tool · Không liên kết HoYoverse
+</footer>
+
 <script>
-const characters=[
-["hutao","Hu Tao","Hỏa","DPS",5,"🔥"],["furina","Furina","Thủy","Hỗ trợ",5,"💧"],
-["nahida","Nahida","Thảo","Hỗ trợ",5,"🌿"],["raiden","Raiden Shogun","Lôi","DPS/Hỗ trợ",5,"⚡"],
-["zhongli","Zhongli","Nham","Bảo hộ",5,"🪨"],["yelan","Yelan","Thủy","Hỗ trợ",5,"💧"],
-["kazuha","Kaedehara Kazuha","Phong","Hỗ trợ",5,"🌀"],["xiangling","Xiangling","Hỏa","DPS phụ",4,"🔥"],
-["bennett","Bennett","Hỏa","Hỗ trợ",4,"🔥"],["xingqiu","Xingqiu","Thủy","Hỗ trợ",4,"💧"],
-["fischl","Fischl","Lôi","DPS phụ",4,"⚡"],["sucrose","Sucrose","Phong","Hỗ trợ",4,"🌀"],
-["diona","Diona","Băng","Bảo hộ",4,"❄️"],["gaming","Gaming","Hỏa","DPS",4,"🔥"],
-["ayaka","Kamisato Ayaka","Băng","DPS",5,"❄️"],["ganyu","Ganyu","Băng","DPS",5,"❄️"],
-["kokomi","Sangonomiya Kokomi","Thủy","Hồi máu",5,"💧"],["childe","Tartaglia","Thủy","DPS",5,"💧"],
-["miko","Yae Miko","Lôi","DPS phụ",5,"⚡"],["alhaitham","Alhaitham","Thảo","DPS",5,"🌿"],
-["neuvillette","Neuvillette","Thủy","DPS",5,"💧"],["navia","Navia","Nham","DPS",5,"🪨"],
-["arlecchino","Arlecchino","Hỏa","DPS",5,"🔥"],["chiori","Chiori","Nham","DPS phụ",5,"🪨"],
-["clorinde","Clorinde","Lôi","DPS",5,"⚡"],["lisa","Lisa","Lôi","Hỗ trợ",4,"⚡"],
-["kaeya","Kaeya","Băng","DPS phụ",4,"❄️"],["collei","Collei","Thảo","Hỗ trợ",4,"🌿"],
-["kirara","Kirara","Thảo","Bảo hộ",4,"🌿"],["layla","Layla","Băng","Bảo hộ",4,"❄️"],
-["chevreuse","Chevreuse","Hỗ trợ","Hỗ trợ",4,"🔥"],["lynette","Lynette","Phong","Hỗ trợ",4,"🌀"]
-];
-const colors={Hỏa:"#9c5144",Thủy:"#427e9b",Thảo:"#477e4c",Lôi:"#70558e",Nham:"#8d7544",Phong:"#437d73",Băng:"#58869a"};
-let owned=JSON.parse(localStorage.getItem("gio_owned")||"[]");
-let savedTeam=JSON.parse(localStorage.getItem("gio_team")||"[]");
-let fixed="";
-let page="home",query="";
-function saveOwned(){localStorage.setItem("gio_owned",JSON.stringify(owned))}
-function saveTeam(){localStorage.setItem("gio_team",JSON.stringify(savedTeam))}
-function toggleOwned(id){owned.includes(id)?owned=owned.filter(x=>x!==id):owned.push(id);saveOwned();render()}
-function go(p){page=p;query="";document.querySelectorAll(".nav").forEach(b=>b.classList.toggle("active",b.dataset.page===p));document.getElementById("crumb").textContent=({home:"Tổng quan",characters:"Nhân vật",weapons:"Vũ khí",artifacts:"Thánh di vật",teams:"Tối ưu đội hình"})[p];document.getElementById("sidebar").classList.remove("open");render()}
-function toggleMenu(){document.getElementById("sidebar").classList.toggle("open")}
-document.querySelectorAll(".nav").forEach(b=>b.onclick=()=>go(b.dataset.page));
-function card(c){return `<button class="card ${owned.includes(c[0])?"owned":""}" onclick="toggleOwned('${c[0]}')"><div class="portrait" style="background:radial-gradient(circle at 50% 20%,${colors[c[2]]||"#555"}88,transparent 60%),linear-gradient(145deg,#292d3b,#141722)"><span class="elem">${c[5]}</span><span class="symbol">${c[1].split(" ").map(x=>x[0]).slice(-2).join("")}</span><span class="stars">${"★".repeat(c[4])}</span>${owned.includes(c[0])?'<span class="check">✓</span>':""}</div><div class="cardInfo"><b>${c[1]}</b><small>${c[2]} · ${c[3]}</small></div></button>`}
-function render(){
-const el=document.getElementById("page");
-if(page==="home"){
-el.innerHTML=`<section class="hero"><div class="eyebrow">✦ CÔNG CỤ DÀNH CHO NHÀ LỮ HÀNH</div><h1>Hành trình tối ưu<br><span>đội hình của bạn.</span></h1><p>Quản lý nhân vật, kho vũ khí và khám phá những đội hình phù hợp với tài khoản của bạn.</p><button class="btn" onclick="go('characters')">Quản lý kho nhân vật →</button><div class="heroMark">✧</div></section>
-<div class="stats"><div class="stat"><span class="ico">♙</span><label>NHÂN VẬT SỞ HỮU</label><strong>${owned.length}<small> / ${characters.length} mẫu</small></strong></div><div class="stat"><span class="ico">✦</span><label>ĐỘI HÌNH ĐÃ LƯU</label><strong>${savedTeam.length?1:0}<small> đội</small></strong></div><div class="stat"><span class="ico">⚡</span><label>TIẾN ĐỘ KHO ĐỒ</label><strong>${Math.round(owned.length/characters.length*100)}<small>%</small></strong></div></div>
-<div class="head"><div><h2>Truy cập nhanh</h2><p>Chọn khu vực bạn muốn quản lý</p></div></div><div class="quick">${[["characters","♙","Nhân vật","Đánh dấu nhân vật sở hữu"],["weapons","⚔","Vũ khí","Quản lý kho vũ khí"],["artifacts","✧","Thánh di vật","Theo dõi bộ và chỉ số"],["teams","✦","Tối ưu đội hình","Ghép đội thử nghiệm"]].map(x=>`<button class="quickCard" onclick="go('${x[0]}')"><div class="qico">${x[1]}</div><b>${x[2]}</b><small>${x[3]}</small></button>`).join("")}</div><div class="note">ⓘ Bản khởi tạo: dữ liệu nhân vật hiện là danh sách mẫu. Tính năng lưu đang hoạt động trên trình duyệt này; chưa đồng bộ tài khoản hoặc thiết bị.</div>`;
-}else if(page==="characters"){
-el.innerHTML=`<div class="head"><div><h2>Kho nhân vật</h2><p>Chọn những nhân vật bạn sở hữu. Nhấn thẻ để bật hoặc tắt trạng thái.</p></div><button class="btn secondary" onclick="owned=[];saveOwned();render()">Bỏ chọn tất cả</button></div><div class="toolbar"><div class="search">⌕ <input id="search" placeholder="Tìm nhân vật hoặc nguyên tố..." value="${query}" oninput="query=this.value;drawCards()"></div><span class="count">Đã chọn ${owned.length}</span></div><div class="grid" id="cards"></div><div class="note">Danh sách đang là dữ liệu mẫu để thử giao diện. Bước sau sẽ bổ sung đầy đủ nhân vật, ảnh chính thức và nhập hàng loạt.</div>`;
-drawCards();
-}else if(page==="teams"){
-let own=characters.filter(c=>owned.includes(c[0]));
-el.innerHTML=`<div class="head"><div><h2>Tối ưu đội hình</h2><p>Chọn nhân vật cố định (nếu muốn) để ghép cùng 3 nhân vật khác.</p></div></div><div class="teamBox"><label>Nhân vật bạn muốn khóa</label><select id="fixed"><option value="">Không khóa nhân vật</option>${own.map(c=>`<option value="${c[0]}" ${fixed===c[0]?"selected":""}>${c[1]}</option>`).join("")}</select><p class="muted">Chọn nhân vật từ kho sở hữu. Nhân vật này luôn được giữ trong đội.</p><button class="btn" onclick="buildTeam()">✦ Gợi ý đội hình thử nghiệm</button><div id="teamResult"></div></div><div class="note">ⓘ Bộ ghép hiện tại chỉ là bản minh họa theo vai trò đơn giản, chưa đánh giá phản ứng nguyên tố, buff, rotation hay meta. Thuật toán thực sẽ được xây dựng sau.</div>`;
-showTeam();
-}else{
-el.innerHTML=`<div class="head"><div><h2>${page==="weapons"?"Kho vũ khí":"Kho thánh di vật"}</h2><p>Quản lý và chuẩn bị dữ liệu build cho tài khoản của bạn.</p></div></div><div class="empty"><div style="font-size:30px">${page==="weapons"?"⚔":"✧"}</div><h3>Chức năng đang được xây dựng</h3><p>Phần này sẽ cho phép nhập nhiều vũ khí/thánh di vật, cập nhật cấp độ và chỉ số, rồi kết hợp với tính năng build.</p><button class="btn secondary" onclick="go('characters')">Về kho nhân vật</button></div>`;
-}}
-function drawCards(){let box=document.getElementById("cards");if(!box)return;let list=characters.filter(c=>(c[1]+" "+c[2]).toLowerCase().includes(query.toLowerCase()));box.innerHTML=list.map(card).join("")||"<p>Không tìm thấy nhân vật.</p>"}
-function buildTeam(){
-fixed=document.getElementById("fixed").value;
-let available=characters.filter(c=>owned.includes(c[0])&&c[0]!==fixed);
-let order={"DPS":0,"DPS phụ":1,"Hỗ trợ":2,"Bảo hộ":3,"Hồi máu":4};
-available.sort((a,b)=>(order[a[3]]??2)-(order[b[3]]??2));
-savedTeam=[...(fixed?[fixed]:[]),...available.slice(0,4-(fixed?1:0)).map(c=>c[0])].slice(0,4);
-saveTeam();showTeam();
+
+/* =========================
+   DATA & STORAGE
+========================= */
+
+const FALLBACK = [
+["hutao","Hu Tao","Pyro","Polearm",5],
+["furina","Furina","Hydro","Sword",5],
+["nahida","Nahida","Dendro","Catalyst",5],
+["raiden","Raiden Shogun","Electro","Polearm",5],
+["zhongli","Zhongli","Geo","Polearm",5],
+["yelan","Yelan","Hydro","Bow",5],
+["kazuha","Kaedehara Kazuha","Anemo","Sword",5],
+["xiangling","Xiangling","Pyro","Polearm",4],
+["bennett","Bennett","Pyro","Sword",4],
+["xingqiu","Xingqiu","Hydro","Sword",4],
+["fischl","Fischl","Electro","Bow",4],
+["sucrose","Sucrose","Anemo","Catalyst",4],
+["diona","Diona","Cryo","Bow",4],
+["gaming","Gaming","Pyro","Claymore",4],
+["ayaka","Kamisato Ayaka","Cryo","Sword",5],
+["ganyu","Ganyu","Cryo","Bow",5],
+["kokomi","Sangonomiya Kokomi","Hydro","Catalyst",5],
+["tartaglia","Tartaglia","Hydro","Bow",5],
+["yae","Yae Miko","Electro","Catalyst",5],
+["alhaitham","Alhaitham","Dendro","Sword",5],
+["neuvillette","Neuvillette","Hydro","Catalyst",5],
+["navia","Navia","Geo","Claymore",5],
+["arlecchino","Arlecchino","Pyro","Polearm",5],
+["chiori","Chiori","Geo","Sword",5],
+["clorinde","Clorinde","Electro","Sword",5],
+["lisa","Lisa","Electro","Catalyst",4],
+["kaeya","Kaeya","Cryo","Sword",4],
+["collei","Collei","Dendro","Bow",4],
+["kirara","Kirara","Dendro","Sword",4],
+["layla","Layla","Cryo","Sword",4],
+["chevreuse","Chevreuse","Pyro","Polearm",4],
+["amber","Amber","Pyro","Bow",4]
+].map(c=>({
+ key:c[0],name:c[1],vision:c[2],weapon:c[3],rarity:c[4],img:null
+}));
+
+let characters = [];
+let owned = JSON.parse(localStorage.getItem("gio_owned")||"[]");
+let teams = JSON.parse(localStorage.getItem("gio_teams")||"[]");
+let weapons = JSON.parse(localStorage.getItem("gio_weapons")||"[]");
+let artifacts = JSON.parse(localStorage.getItem("gio_artifacts")||"[]");
+let currentTeam = [null,null,null,null];
+
+const API = "https://genshin-api.deve.sh/characters?details=true";
+
+const ELEMENTS = {
+ Pyro:"Hỏa",
+ Hydro:"Thủy",
+ Anemo:"Phong",
+ Electro:"Lôi",
+ Cryo:"Băng",
+ Geo:"Nham",
+ Dendro:"Thảo"
+};
+
+const WEAPON_NAMES = {
+ Sword:"Kiếm đơn",
+ Claymore:"Trọng kiếm",
+ Polearm:"Thương",
+ Catalyst:"Pháp khí",
+ Bow:"Cung"
+};
+
+/* =========================
+   LOAD CHARACTER DATABASE
+========================= */
+
+async function loadCharacters(){
+
+ const status = document.getElementById("characterStatus");
+
+ try {
+
+  status.textContent = "Đang tải dữ liệu nhân vật từ cơ sở dữ liệu...";
+
+  const response = await fetch(API);
+
+  if(!response.ok) throw new Error("API unavailable");
+
+  const data = await response.json();
+
+  const list = data.characters || data;
+
+  if(!Array.isArray(list) || list.length===0)
+   throw new Error("Invalid character data");
+
+  characters = list.map(c=>({
+   key:c.key || c.id || c.name.toLowerCase().replace(/[^a-z0-9]+/g,"-"),
+   name:c.name,
+   vision:c.vision || c.element || "Unknown",
+   weapon:c.weapon || "Unknown",
+   rarity:Number(c.rarity)||4,
+   img:c.img?.portrait || c.img?.card || c.img?.icon || c.image || null,
+   nation:c.nation || "Unknown"
+  }));
+
+  characters.sort((a,b)=>a.name.localeCompare(b.name));
+
+  status.textContent =
+   "Đã tải "+characters.length+" nhân vật từ dữ liệu cộng đồng.";
+
+ } catch(error) {
+
+  characters = FALLBACK;
+
+  status.innerHTML =
+   "Không kết nối được nguồn dữ liệu tự động. Đang sử dụng danh sách dự phòng "+
+   characters.length+" nhân vật mẫu. Khi API hoạt động lại, hãy tải lại trang.";
+
+ }
+
+ renderAll();
 }
-function showTeam(){
-let box=document.getElementById("teamResult");if(!box)return;
-let chars=savedTeam.map(id=>characters.find(c=>c[0]===id)).filter(Boolean);
-box.innerHTML=chars.length?`<div class="result"><h3>Đội hình gợi ý</h3><div class="teamSlots">${chars.map((c,i)=>`<div class="slot"><div class="num">VỊ TRÍ ${i+1}</div><div class="element">${c[5]}</div><div class="name">${c[1]}</div><div class="muted">${c[3]}</div></div>`).join("")}</div><button class="btn secondary" onclick="savedTeam=[];saveTeam();showTeam()">Xóa đội đã lưu</button>`:"";
+
+/* =========================
+   NAVIGATION
+========================= */
+
+function goPage(page){
+
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ document.querySelectorAll(".nav").forEach(b=>b.classList.remove("active"));
+
+ document.getElementById(page).classList.add("active");
+
+ document.querySelector('[data-page="'+page+'"]')
+ ?.classList.add("active");
+
+ if(page==="teams") renderTeamSlots();
+ if(page==="home") renderHome();
 }
-render();
+
+document.querySelectorAll(".nav").forEach(button=>{
+ button.addEventListener("click",()=>goPage(button.dataset.page));
+});
+
+/* =========================
+   CHARACTER FILTER
+========================= */
+
+function getFilteredCharacters(){
+
+ const query=document.getElementById("searchCharacter").value.toLowerCase();
+ const element=document.getElementById("filterElement").value;
+ const weapon=document.getElementById("filterWeapon").value;
+ const rarity=document.getElementById("filterRarity").value;
+
+ return characters.filter(c=>
+  c.name.toLowerCase().includes(query) &&
+  (!element || c.vision===element) &&
+  (!weapon || c.weapon===weapon) &&
+  (!rarity || c.rarity==rarity)
+ );
+}
+
+/* =========================
+   CHARACTER RENDER
+========================= */
+
+function renderCharacters(){
+
+ const list=getFilteredCharacters();
+ const grid=document.getElementById("characterGrid");
+
+ document.getElementById("ownedCount").textContent=owned.length;
+ document.getElementById("totalCount").textContent=characters.length;
+
+ grid.innerHTML="";
+
+ list.forEach(c=>{
+
+  const isOwned=owned.includes(c.key);
+
+  const card=document.createElement("div");
+  card.className="card"+(isOwned?" owned":"");
+
+  card.onclick=()=>toggleOwned(c.key);
+
+  card.innerHTML=`
+   ${isOwned?'<div class="owned-badge">✓ Sở hữu</div>':''}
+   <img src="${c.img||""}" alt="${escapeHTML(c.name)}"
+   onerror="this.style.display='none'">
+   <div class="card-info">
+    <strong>${escapeHTML(c.name)}</strong>
+    <small>${ELEMENTS[c.vision]||c.vision} · ${WEAPON_NAMES[c.weapon]||c.weapon}</small>
+    <div>${"★".repeat(c.rarity)}</div>
+   </div>
+  `;
+
+  grid.appendChild(card);
+ });
+
+ if(list.length===0){
+  grid.innerHTML='<div class="empty">Không tìm thấy nhân vật phù hợp.</div>';
+ }
+
+ updateStats();
+}
+
+/* =========================
+   OWNED CHARACTER CONTROL
+========================= */
+
+function toggleOwned(key){
+
+ if(owned.includes(key)){
+  owned=owned.filter(x=>x!==key);
+ }else{
+  owned.push(key);
+ }
+
+ localStorage.setItem("gio_owned",JSON.stringify(owned));
+
+ renderAll();
+}
+
+function selectFiltered(value){
+
+ const filtered=getFilteredCharacters();
+
+ filtered.forEach(c=>{
+  if(value && !owned.includes(c.key)) owned.push(c.key);
+  if(!value) owned=owned.filter(k=>k!==c.key);
+ });
+
+ localStorage.setItem("gio_owned",JSON.stringify(owned));
+
+ renderAll();
+}
+
+function clearOwned(){
+
+ if(!confirm("Bạn muốn bỏ chọn toàn bộ nhân vật sở hữu?")) return;
+
+ owned=[];
+ localStorage.setItem("gio_owned",JSON.stringify(owned));
+
+ renderAll();
+}
+
+/* =========================
+   HOME
+========================= */
+
+function renderHome(){
+
+ const list=characters.filter(c=>owned.includes(c.key));
+ const grid=document.getElementById("homeOwned");
+
+ grid.innerHTML="";
+
+ list.slice(0,12).forEach(c=>{
+
+  const card=document.createElement("div");
+  card.className="card";
+
+  card.innerHTML=`
+   <img src="${c.img||""}" onerror="this.style.display='none'">
+   <div class="card-info">
+    <strong>${escapeHTML(c.name)}</strong>
+    <small>${ELEMENTS[c.vision]||c.vision}</small>
+   </div>
+  `;
+
+  grid.appendChild(card);
+ });
+
+ if(list.length===0){
+  grid.innerHTML='<div class="empty">Bạn chưa đánh dấu nhân vật nào.</div>';
+ }
+
+ updateStats();
+}
+
+/* =========================
+   TEAM BUILDER
+========================= */
+
+function renderTeamSlots(){
+
+ const grid=document.getElementById("teamSlots");
+ grid.innerHTML="";
+
+ const ownedCharacters=characters.filter(c=>owned.includes(c.key));
+
+ for(let i=0;i<4;i++){
+
+  const slot=document.createElement("div");
+  slot.className="team-slot";
+
+  const selected=characters.find(c=>c.key===currentTeam[i]);
+
+  slot.innerHTML=`
+   <div>Vị trí ${i+1}</div>
+   ${selected&&selected.img?`<img src="${selected.img}">`:""}
+   <select onchange="setTeamCharacter(${i},this.value)">
+    <option value="">-- Chọn nhân vật --</option>
+    ${ownedCharacters.map(c=>
+     `<option value="${c.key}" ${currentTeam[i]===c.key?"selected":""}>
+      ${escapeHTML(c.name)}
+     </option>`
+    ).join("")}
+   </select>
+  `;
+
+  grid.appendChild(slot);
+ }
+
+ renderSavedTeams();
+ renderFixedSelect();
+}
+
+function setTeamCharacter(index,key){
+
+ currentTeam[index]=key||null;
+ renderTeamSlots();
+}
+
+function clearTeam(){
+
+ currentTeam=[null,null,null,null];
+ renderTeamSlots();
+}
+
+function saveTeam(){
+
+ const chosen=currentTeam.filter(Boolean);
+
+ if(chosen.length!==4){
+  alert("Bạn cần chọn đủ 4 nhân vật.");
+  return;
+ }
+
+ const name=prompt("Đặt tên đội hình:","Đội hình mới");
+
+ if(!name) return;
+
+ teams.push({
+  id:Date.now(),
+  name,
+  characters:[...currentTeam]
+ });
+
+ localStorage.setItem("gio_teams",JSON.stringify(teams));
+
+ renderSavedTeams();
+ updateStats();
+
+ alert("Đã lưu đội hình!");
+}
+
+function renderSavedTeams(){
+
+ const area=document.getElementById("savedTeams");
+ if(!area)return;
+
+ area.innerHTML="";
+
+ if(teams.length===0){
+  area.innerHTML='<p class="muted">Chưa có đội hình nào được lưu.</p>';
+  return;
+ }
+
+ teams.forEach(team=>{
+
+  const box=document.createElement("div");
+  box.className="panel";
+
+  const names=team.characters.map(key=>
+   characters.find(c=>c.key===key)?.name||key
+  );
+
+  box.innerHTML=`
+   <strong>${escapeHTML(team.name)}</strong>
+   <p>${names.map(escapeHTML).join(" · ")}</p>
+   <button onclick="loadTeam(${team.id})">Chỉnh sửa đội</button>
+   <button onclick="deleteTeam(${team.id})">Xóa</button>
+  `;
+
+  area.appendChild(box);
+ });
+}
+
+function loadTeam(id){
+
+ const team=teams.find(t=>t.id===id);
+ if(!team)return;
+
+ currentTeam=[...team.characters];
+ renderTeamSlots();
+
+ goPage("teams");
+}
+
+function deleteTeam(id){
+
+ if(!confirm("Xóa đội hình này?"))return;
+
+ teams=teams.filter(t=>t.id!==id);
+
+ localStorage.setItem("gio_teams",JSON.stringify(teams));
+
+ renderSavedTeams();
+ updateStats();
+}
+
+/* =========================
+   FIXED CHARACTER TEAM
+========================= */
+
+function renderFixedSelect(){
+
+ const select=document.getElementById("fixedCharacter");
+ if(!select)return;
+
+ const list=characters.filter(c=>owned.includes(c.key));
+
+ select.innerHTML=
+  '<option value="">-- Chọn nhân vật cố định --</option>'+
+  list.map(c=>
+   `<option value="${c.key}">${escapeHTML(c.name)}</option>`
+  ).join("");
+}
+
+function suggestTeam(){
+
+ const fixed=document.getElementById("fixedCharacter").value;
+
+ if(!fixed){
+  alert("Hãy chọn nhân vật cố định trước.");
+  return;
+ }
+
+ const available=characters.filter(c=>
+  owned.includes(c.key)&&c.key!==fixed
+ );
+
+ if(available.length<3){
+  alert("Bạn cần sở hữu ít nhất 4 nhân vật để xây đội.");
+  return;
+ }
+
+ const chosen=[fixed,...available.slice(0,3).map(c=>c.key)];
+
+ const area=document.getElementById("suggestion");
+
+ area.innerHTML="";
+
+ chosen.forEach(key=>{
+
+  const c=characters.find(x=>x.key===key);
+
+  const box=document.createElement("div");
+  box.className="team-slot";
+
+  box.innerHTML=`
+   ${c.img?`<img src="${c.img}" onerror="this.style.display='none'">`:""}
+   <strong>${escapeHTML(c.name)}</strong>
+   <p>${ELEMENTS[c.vision]||c.vision}</p>
+  `;
+
+  area.appendChild(box);
+ });
+
+ const save=document.createElement("button");
+ save.textContent="Lưu đội gợi ý";
+ save.onclick=()=>{
+
+  const name=prompt("Tên đội hình:","Đội quanh "+characters.find(c=>c.key===fixed).name);
+
+  if(!name)return;
+
+  teams.push({id:Date.now(),name,characters:chosen});
+
+  localStorage.setItem("gio_teams",JSON.stringify(teams));
+
+  renderSavedTeams();
+  updateStats();
+
+  alert("Đã lưu!");
+ };
+
+ area.appendChild(save);
+}
+
+/* =========================
+   WEAPON INVENTORY
+========================= */
+
+function addWeapon(){
+
+ const name=document.getElementById("weaponName").value.trim();
+ const rarity=document.getElementById("weaponRarity").value;
+ const level=document.getElementById("weaponLevel").value;
+
+ if(!name){
+  alert("Nhập tên vũ khí.");
+  return;
+ }
+
+ weapons.push({name,rarity,level});
+
+ localStorage.setItem("gio_weapons",JSON.stringify(weapons));
+
+ document.getElementById("weaponName").value="";
+ document.getElementById("weaponLevel").value="";
+
+ renderWeapons();
+ updateStats();
+}
+
+function renderWeapons(){
+
+ const area=document.getElementById("weaponList");
+ area.innerHTML="";
+
+ weapons.forEach((w,i)=>{
+
+  const box=document.createElement("div");
+  box.className="panel";
+
+  box.innerHTML=`
+   ${escapeHTML(w.name)} · ${w.rarity}★ · Cấp ${w.level||"?"}
+   <button onclick="deleteWeapon(${i})">Xóa</button>
+  `;
+
+  area.appendChild(box);
+ });
+}
+
+function deleteWeapon(i){
+
+ weapons.splice(i,1);
+
+ localStorage.setItem("gio_weapons",JSON.stringify(weapons));
+
+ renderWeapons();
+ updateStats();
+}
+
+/* =========================
+   ARTIFACT INVENTORY
+========================= */
+
+function addArtifact(){
+
+ const name=document.getElementById("artifactName").value.trim();
+ const rarity=document.getElementById("artifactRarity").value;
+ const level=document.getElementById("artifactLevel").value;
+
+ if(!name){
+  alert("Nhập tên thánh di vật.");
+  return;
+ }
+
+ artifacts.push({name,rarity,level});
+
+ localStorage.setItem("gio_artifacts",JSON.stringify(artifacts));
+
+ document.getElementById("artifactName").value="";
+ document.getElementById("artifactLevel").value="";
+
+ renderArtifacts();
+}
+
+function renderArtifacts(){
+
+ const area=document.getElementById("artifactList");
+ area.innerHTML="";
+
+ artifacts.forEach((a,i)=>{
+
+  const box=document.createElement("div");
+  box.className="panel";
+
+  box.innerHTML=`
+   ${escapeHTML(a.name)} · ${a.rarity}★ · +${a.level||0}
+   <button onclick="deleteArtifact(${i})">Xóa</button>
+  `;
+
+  area.appendChild(box);
+ });
+}
+
+function deleteArtifact(i){
+
+ artifacts.splice(i,1);
+
+ localStorage.setItem("gio_artifacts",JSON.stringify(artifacts));
+
+ renderArtifacts();
+}
+
+/* =========================
+   STATS
+========================= */
+
+function updateStats(){
+
+ document.getElementById("statOwned").textContent=owned.length;
+ document.getElementById("statTotal").textContent=characters.length;
+ document.getElementById("statTeams").textContent=teams.length;
+ document.getElementById("statWeapons").textContent=weapons.length;
+
+ document.getElementById("ownedCount").textContent=owned.length;
+ document.getElementById("totalCount").textContent=characters.length;
+}
+
+function renderAll(){
+
+ renderCharacters();
+ renderHome();
+ renderTeamSlots();
+ renderWeapons();
+ renderArtifacts();
+ updateStats();
+}
+
+/* =========================
+   SECURITY / UTILITIES
+========================= */
+
+function escapeHTML(text){
+
+ return String(text??"").replace(/[&<>"']/g,char=>({
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#39;"
+ }[char]));
+}
+
+/* =========================
+   START
+========================= */
+
+loadCharacters();
+
 </script>
 </body>
 </html>
