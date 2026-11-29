@@ -1,484 +1,663 @@
-
 <!DOCTYPE html>
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Teyvat Build Studio</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Genshin Build - Kho & Đội Hình</title>
 <style>
-:root{--bg:#10131b;--panel:#191f2b;--panel2:#232c3b;--text:#f0f3fa;--muted:#9eabc0;--accent:#8bbcff;--green:#69d5a0;--gold:#e5c77f;--border:#344052}
+:root{
+  --bg:#10131b;--panel:#191e2a;--panel2:#222a38;
+  --text:#eef2f9;--muted:#a1adbf;--gold:#e7c77a;
+  --accent:#8c9fff;--green:#70d6a1;--red:#ff7b89;
+}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
-button,input,select{font:inherit}
-button{cursor:pointer;border:1px solid var(--border);background:var(--panel2);color:var(--text);padding:10px 13px;border-radius:10px}
-button:hover{border-color:var(--accent)}
-button.active{background:var(--accent);color:#142033}
-header{padding:17px 22px;background:#151a24;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-.logo{font-size:21px;font-weight:bold;color:var(--gold)}
-.layout{display:flex;min-height:calc(100vh - 65px)}
-aside{width:215px;background:#151a24;padding:16px;border-right:1px solid var(--border);flex-shrink:0}
-.nav{width:100%;display:block;text-align:left;background:transparent;margin-bottom:7px}
-main{padding:22px;flex:1;min-width:0}
-.page{display:none}.page.active{display:block}
-.hero,.panel{background:var(--panel);border:1px solid var(--border);border-radius:15px;padding:18px;margin-bottom:16px}
-.hero{background:linear-gradient(130deg,#263b57,#40334d);padding:26px}
-h1{margin-top:0}h2{font-size:20px}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:Arial,Helvetica,sans-serif;
+}
+button,input,select,textarea{font:inherit}
+button{
+  border:0;border-radius:9px;padding:10px 14px;
+  background:var(--accent);color:#111522;font-weight:700;
+  cursor:pointer;transition:.15s;
+}
+button:hover{filter:brightness(1.12)}
+button.secondary{background:var(--panel2);color:var(--text)}
+button.danger{background:#572d38;color:#ffb5bf}
+button.small{padding:6px 9px;font-size:12px}
+input,select,textarea{
+  background:#111722;border:1px solid #374256;color:white;
+  padding:10px;border-radius:8px;width:100%;
+}
+label{display:block;color:var(--muted);font-size:13px;margin-bottom:5px}
+.container{max-width:1400px;margin:auto;padding:20px}
+header{
+  display:flex;justify-content:space-between;align-items:center;
+  gap:15px;flex-wrap:wrap;margin-bottom:20px
+}
+.logo{font-size:24px;font-weight:900;color:var(--gold)}
+.subtitle{color:var(--muted);font-size:13px;margin-top:5px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+nav button{background:var(--panel);color:var(--text)}
+nav button.active{background:var(--gold);color:#191919}
+.panel{
+  background:var(--panel);padding:18px;border-radius:14px;
+  border:1px solid #293244;margin-bottom:16px
+}
+h2{margin:0 0 15px;font-size:21px}
+h3{font-size:16px;margin:0 0 12px}
 .muted{color:var(--muted)}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}
-.stat{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:15px}
-.stat strong{display:block;font-size:24px;margin-top:7px}
-.toolbar,.filters,.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin:12px 0}
-input,select{background:var(--panel);color:var(--text);border:1px solid var(--border);border-radius:9px;padding:10px;min-width:130px}
-input[type=search]{flex:1;min-width:180px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:12px}
-.card{background:var(--panel);border:1px solid var(--border);border-radius:13px;overflow:hidden;position:relative;cursor:pointer}
-.card:hover{border-color:var(--accent);transform:translateY(-2px)}
-.card.owned{border:2px solid var(--green)}
-.card img{width:100%;height:160px;object-fit:contain;background:#222b39;padding:8px}
-.card-info{padding:10px}
-.card-info strong{display:block;margin-bottom:6px}
-.card-info small{color:var(--muted)}
-.badge{position:absolute;top:8px;right:8px;background:var(--green);color:#102218;padding:5px 8px;border-radius:20px;font-size:11px;font-weight:bold}
-.notice{padding:12px;background:#29364b;color:#c8daf6;border-radius:10px;margin:12px 0}
-.warn{background:#4a3b27;color:#ffdc9d}
-.team{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-.slot{border:1px dashed #53627b;border-radius:12px;padding:12px;text-align:center;min-height:140px}
-.slot img{height:110px;max-width:100%;object-fit:contain}
-.item-row{display:flex;align-items:center;gap:10px;background:var(--panel2);padding:10px;border-radius:10px;margin:8px 0;flex-wrap:wrap}
-.item-row img{width:50px;height:50px;object-fit:contain}
-.empty{text-align:center;color:var(--muted);padding:20px}
-footer{text-align:center;color:var(--muted);padding:25px}
-@media(max-width:800px){.layout{display:block}aside{width:100%;display:flex;overflow:auto;gap:5px;border-right:0;border-bottom:1px solid var(--border)}.nav{width:auto;white-space:nowrap;margin:0}main{padding:13px}.stats{grid-template-columns:repeat(2,1fr)}.team{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:480px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.card img{height:135px}}
+.grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));
+  gap:12px
+}
+.char{
+  position:relative;background:var(--panel2);border:1px solid #364054;
+  padding:12px;border-radius:12px;cursor:pointer;min-height:130px;
+  transition:.15s
+}
+.char:hover{transform:translateY(-2px);border-color:var(--gold)}
+.char.owned{border:2px solid var(--green);background:#20332d}
+.char .name{font-weight:700;margin:8px 0 5px}
+.char .info{font-size:12px;color:var(--muted)}
+.char .mark{position:absolute;right:9px;top:9px;color:var(--green);font-size:20px}
+.toolbar{
+  display:grid;grid-template-columns:2fr 1fr 1fr 1fr;
+  gap:10px;margin-bottom:14px
+}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.row>*{flex:1}
+.stats{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:10px
+}
+.stat{padding:16px;background:var(--panel2);border-radius:10px}
+.stat strong{display:block;font-size:24px;color:var(--gold)}
+.stat span{color:var(--muted);font-size:12px}
+.item{
+  background:var(--panel2);border:1px solid #364054;
+  border-radius:10px;padding:12px;margin:8px 0
+}
+.item-title{font-weight:bold;margin-bottom:6px}
+.item small{color:var(--muted)}
+.team-grid{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:10px
+}
+.team-slot{background:#111722;border:1px dashed #536079;border-radius:10px;padding:10px;min-height:95px}
+.team-slot select{margin-top:8px}
+.badge{
+  display:inline-block;background:#354056;color:#e9edf6;
+  border-radius:20px;padding:4px 8px;font-size:11px;margin:2px
+}
+.hidden{display:none!important}
+.notice{
+  background:#2d2b24;border:1px solid #655738;
+  padding:12px;border-radius:10px;color:#f5d994;margin-bottom:12px
+}
+.footer{font-size:12px;color:var(--muted);padding:15px;text-align:center}
+@media(max-width:700px){
+  .container{padding:12px}
+  .toolbar{grid-template-columns:1fr 1fr}
+  .stats{grid-template-columns:1fr 1fr}
+  .team-grid{grid-template-columns:1fr 1fr}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(135px,1fr))}
+}
 </style>
 </head>
+
 <body>
+<div class="container">
 
 <header>
-<div class="logo">✦ TEYVAT BUILD STUDIO</div>
-<div class="muted">Character · Weapon · Artifact Planner</div>
+  <div>
+    <div class="logo">✦ GENSHIN BUILD</div>
+    <div class="subtitle">Quản lý nhân vật · Vũ khí · Thánh di vật · Đội hình</div>
+  </div>
+  <button class="secondary" onclick="exportData()">⬇ Sao lưu dữ liệu</button>
 </header>
 
-<div class="layout">
-<aside>
-<button class="nav active" data-page="home">⌂ Tổng quan</button>
-<button class="nav" data-page="characters">♙ Nhân vật</button>
-<button class="nav" data-page="weapons">⚔ Vũ khí</button>
-<button class="nav" data-page="artifacts">◇ Thánh di vật</button>
-<button class="nav" data-page="teams">⚔ Đội hình</button>
-</aside>
+<nav id="nav">
+  <button class="active" onclick="showTab('home',this)">Tổng quan</button>
+  <button onclick="showTab('characters',this)">Nhân vật</button>
+  <button onclick="showTab('teams',this)">Đội hình</button>
+  <button onclick="showTab('fixed',this)">Đội quanh nhân vật</button>
+  <button onclick="showTab('weapons',this)">Vũ khí</button>
+  <button onclick="showTab('artifacts',this)">Thánh di vật</button>
+</nav>
 
-<main>
-
-<section id="home" class="page active">
-<div class="hero">
-<h1>Teyvat Build Studio ✦</h1>
-<p>Quản lý tài khoản Genshin Impact và lên kế hoạch build nhân vật.</p>
-<button onclick="page('characters')">Kho nhân vật</button>
-<button onclick="page('weapons')">Kho vũ khí</button>
-<button onclick="page('artifacts')">Kho thánh di vật</button>
-</div>
-
-<div class="stats">
-<div class="stat">Nhân vật sở hữu<strong id="sChar">0</strong></div>
-<div class="stat">Vũ khí sở hữu<strong id="sWeapon">0</strong></div>
-<div class="stat">Thánh di vật<strong id="sArtifact">0</strong></div>
-<div class="stat">Đội hình lưu<strong id="sTeam">0</strong></div>
-</div>
-
-<div class="panel">
-<h2>Dữ liệu tài khoản</h2>
-<div id="status" class="notice">Đang tải dữ liệu...</div>
-<button onclick="loadAll()">↻ Tải lại dữ liệu game</button>
-</div>
-
-<div class="panel">
-<h2>Nhân vật đã sở hữu</h2>
-<div id="homeCharacters" class="grid"></div>
-</div>
-
-<div class="panel">
-<h2>Vũ khí đã sở hữu</h2>
-<div id="homeWeapons"></div>
-</div>
-
-<div class="panel">
-<h2>Thánh di vật đã nhập</h2>
-<div id="homeArtifacts"></div>
-</div>
+<section id="home" class="tab">
+  <div class="panel">
+    <h2>Kho dữ liệu của bạn</h2>
+    <div class="stats">
+      <div class="stat"><strong id="statChar">0</strong><span>Nhân vật sở hữu</span></div>
+      <div class="stat"><strong id="statWeapon">0</strong><span>Vũ khí trong kho</span></div>
+      <div class="stat"><strong id="statArtifact">0</strong><span>Thánh di vật</span></div>
+      <div class="stat"><strong id="statTeam">0</strong><span>Đội hình đã lưu</span></div>
+    </div>
+  </div>
+  <div class="panel">
+    <h2>Hướng dẫn</h2>
+    <p>① Đánh dấu các nhân vật bạn đang sở hữu.</p>
+    <p>② Nhập kho vũ khí và thánh di vật.</p>
+    <p>③ Tạo đội hình hoặc chọn nhân vật chủ lực để tìm đồng đội.</p>
+    <p>④ Dữ liệu hiện được lưu trên trình duyệt của thiết bị này.</p>
+  </div>
+  <div id="loadStatus" class="notice">Đang tải dữ liệu nhân vật...</div>
 </section>
 
-<!-- CHARACTERS -->
-<section id="characters" class="page">
-<h1>Kho nhân vật</h1>
-<div class="panel">
-<div class="toolbar">
-<input id="cq" type="search" placeholder="Tìm tên nhân vật..." oninput="renderChars()">
-<select id="ce" onchange="renderChars()">
-<option value="">Tất cả nguyên tố</option>
-<option>Pyro</option><option>Hydro</option><option>Anemo</option>
-<option>Electro</option><option>Cryo</option><option>Geo</option><option>Dendro</option>
-</select>
-<select id="cw" onchange="renderChars()">
-<option value="">Tất cả vũ khí</option>
-<option>Sword</option><option>Claymore</option><option>Polearm</option><option>Catalyst</option><option>Bow</option>
-</select>
-<select id="cr" onchange="renderChars()">
-<option value="">Tất cả sao</option><option value="5">5★</option><option value="4">4★</option>
-</select>
-</div>
-<button onclick="selectChars(true)">Chọn tất cả kết quả</button>
-<button onclick="selectChars(false)">Bỏ chọn kết quả</button>
-<p>Đang sở hữu: <strong id="charCount">0</strong></p>
-<div id="charGrid" class="grid"></div>
-</div>
+<section id="characters" class="tab hidden">
+  <div class="panel">
+    <h2>Kho nhân vật</h2>
+    <div class="toolbar">
+      <input id="charSearch" placeholder="Tìm nhân vật..." oninput="renderChars()">
+      <select id="charElement" onchange="renderChars()">
+        <option value="">Tất cả nguyên tố</option>
+        <option>Hỏa</option><option>Thủy</option><option>Phong</option>
+        <option>Lôi</option><option>Thảo</option><option>Băng</option><option>Nham</option>
+      </select>
+      <select id="charWeapon" onchange="renderChars()">
+        <option value="">Tất cả vũ khí</option>
+        <option>Kiếm đơn</option><option>Kiếm trọng</option>
+        <option>Giáo</option><option>Cung</option><option>Pháp khí</option>
+      </select>
+      <select id="charOwned" onchange="renderChars()">
+        <option value="">Tất cả</option>
+        <option value="yes">Đã sở hữu</option>
+        <option value="no">Chưa sở hữu</option>
+      </select>
+    </div>
+    <div class="row" style="margin-bottom:12px">
+      <button onclick="selectFiltered(true)">Chọn tất cả đang lọc</button>
+      <button class="secondary" onclick="selectFiltered(false)">Bỏ chọn tất cả đang lọc</button>
+      <button class="secondary" onclick="clearOwned()">Xóa toàn bộ tích chọn</button>
+    </div>
+    <div id="charGrid" class="grid"></div>
+  </div>
 </section>
 
-<!-- WEAPONS -->
-<section id="weapons" class="page">
-<h1>Kho vũ khí</h1>
-<div class="panel">
-<div class="toolbar">
-<input id="wq" type="search" placeholder="Tìm vũ khí..." oninput="renderWeapons()">
-<select id="wt" onchange="renderWeapons()">
-<option value="">Tất cả loại</option>
-<option>Sword</option><option>Claymore</option><option>Polearm</option><option>Catalyst</option><option>Bow</option>
-</select>
-<select id="wr" onchange="renderWeapons()">
-<option value="">Tất cả sao</option><option value="5">5★</option><option value="4">4★</option><option value="3">3★</option><option value="2">2★</option><option value="1">1★</option>
-</select>
-<select id="wo" onchange="renderWeapons()">
-<option value="">Tất cả</option><option value="yes">Đang sở hữu</option><option value="no">Chưa có</option>
-</select>
-</div>
-<div class="notice">Nhấn vào vũ khí để thêm/bỏ sở hữu. Vũ khí sở hữu có thể nhập cấp và tinh luyện.</div>
-<div id="weaponGrid" class="grid"></div>
-</div>
-<div class="panel">
-<h2>Vũ khí của tôi</h2>
-<div id="weaponInventory"></div>
-</div>
+<section id="teams" class="tab hidden">
+  <div class="panel">
+    <h2>Xây dựng đội hình</h2>
+    <p class="muted">Chọn tối đa 4 nhân vật đã sở hữu.</p>
+    <div id="teamSlots" class="team-grid"></div>
+    <div class="row" style="margin-top:14px">
+      <input id="teamName" placeholder="Tên đội hình">
+      <button onclick="saveTeam()">Lưu đội hình</button>
+    </div>
+  </div>
+  <div class="panel">
+    <h2>Đội hình đã lưu</h2>
+    <div id="savedTeams"></div>
+  </div>
 </section>
 
-<!-- ARTIFACTS -->
-<section id="artifacts" class="page">
-<h1>Kho thánh di vật</h1>
-<div class="panel">
-<div class="toolbar">
-<input id="aq" type="search" placeholder="Tìm bộ thánh di vật..." oninput="renderArtifactSets()">
-<select id="ar" onchange="renderArtifactSets()">
-<option value="">Tất cả độ hiếm</option><option value="5">5★</option><option value="4">4★</option><option value="3">3★</option>
-</select>
-<select id="ao" onchange="renderArtifactSets()">
-<option value="">Tất cả</option><option value="yes">Đang sở hữu</option><option value="no">Chưa có</option>
-</select>
-</div>
-<p>Nhấn bộ thánh di vật để đánh dấu bạn có bộ này. Nhập từng món ở phần bên dưới.</p>
-<div id="artifactGrid" class="grid"></div>
-</div>
-
-<div class="panel">
-<h2>Nhập từng món thánh di vật</h2>
-<div class="toolbar">
-<select id="artifactSet"></select>
-<select id="artifactPiece">
-<option value="flower">Hoa</option>
-<option value="plume">Lông vũ</option>
-<option value="sands">Đồng hồ</option>
-<option value="goblet">Ly</option>
-<option value="circlet">Nón</option>
-</select>
-<select id="artifactMain">
-<option value="">Chỉ số chính</option>
-<option>HP</option><option>HP%</option><option>ATK</option><option>ATK%</option>
-<option>DEF</option><option>DEF%</option><option>Elemental Mastery</option>
-<option>Energy Recharge</option><option>CRIT Rate</option><option>CRIT DMG</option>
-<option>Pyro DMG Bonus</option><option>Hydro DMG Bonus</option>
-<option>Anemo DMG Bonus</option><option>Electro DMG Bonus</option>
-<option>Cryo DMG Bonus</option><option>Geo DMG Bonus</option>
-<option>Dendro DMG Bonus</option><option>Physical DMG Bonus</option>
-<option>Healing Bonus</option>
-</select>
-<input id="artifactLevel" type="number" min="0" max="20" placeholder="Cấp +0 đến +20">
-<input id="artifactSub" placeholder="Chỉ số phụ, vd: CRIT 7.8%">
-<button onclick="addArtifact()">Thêm món</button>
-</div>
-<div id="artifactInventory"></div>
-</div>
+<section id="fixed" class="tab hidden">
+  <div class="panel">
+    <h2>Đội hình xoay quanh nhân vật</h2>
+    <p class="muted">Chọn nhân vật bạn muốn giữ cố định, web sẽ đề xuất đồng đội trong kho.</p>
+    <div class="row">
+      <select id="fixedChar"></select>
+      <button onclick="recommendTeam()">Tìm đồng đội</button>
+    </div>
+    <div id="recommendResult" style="margin-top:15px"></div>
+  </div>
 </section>
 
-<!-- TEAM -->
-<section id="teams" class="page">
-<h1>Xây dựng đội hình</h1>
-<div class="panel">
-<h2>Chọn đội 4 nhân vật</h2>
-<div id="teamSlots" class="team"></div>
-<div class="toolbar">
-<button onclick="saveTeam()">Lưu đội</button>
-<button onclick="clearTeam()">Xóa đội đang chọn</button>
-</div>
-</div>
-<div class="panel">
-<h2>Build quanh nhân vật cố định</h2>
-<div class="toolbar">
-<select id="fixed"></select>
-<button onclick="suggest()">Gợi ý đồng đội</button>
-</div>
-<div id="suggestion" class="team"></div>
-<div class="notice warn">Gợi ý hiện tại là bản nền, chưa phân tích chuyên sâu rotation, buff, sát thương hay meta.</div>
-</div>
-<div class="panel">
-<h2>Đội đã lưu</h2>
-<div id="teamsSaved"></div>
-</div>
+<section id="weapons" class="tab hidden">
+  <div class="panel">
+    <h2>Kho vũ khí</h2>
+    <p class="muted">Nhập vũ khí bạn sở hữu. Có thể chỉnh cấp và tinh luyện.</p>
+    <div class="row">
+      <input id="weaponName" placeholder="Tên vũ khí">
+      <select id="weaponType">
+        <option>Kiếm đơn</option><option>Kiếm trọng</option>
+        <option>Giáo</option><option>Cung</option><option>Pháp khí</option>
+      </select>
+      <select id="weaponRarity">
+        <option value="5">5 sao</option><option value="4">4 sao</option>
+        <option value="3">3 sao</option><option value="2">2 sao</option>
+        <option value="1">1 sao</option>
+      </select>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <input id="weaponLevel" type="number" min="1" max="90" value="1" placeholder="Cấp">
+      <input id="weaponRefine" type="number" min="1" max="5" value="1" placeholder="Tinh luyện">
+      <button onclick="addWeapon()">Thêm vũ khí</button>
+    </div>
+  </div>
+  <div class="panel">
+    <h2>Vũ khí của bạn</h2>
+    <div id="weaponList"></div>
+  </div>
 </section>
 
-</main>
+<section id="artifacts" class="tab hidden">
+  <div class="panel">
+    <h2>Kho thánh di vật</h2>
+    <div class="row">
+      <input id="artifactSet" placeholder="Tên bộ thánh di vật">
+      <select id="artifactSlot">
+        <option value="Hoa">Hoa</option>
+        <option value="Lông">Lông vũ</option>
+        <option value="Đồng hồ">Đồng hồ</option>
+        <option value="Ly">Ly</option>
+        <option value="Nón">Nón</option>
+      </select>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <select id="artifactMain">
+        <option value="">Chỉ số chính</option>
+        <option>HP%</option><option>ATK%</option><option>DEF%</option>
+        <option>HP</option><option>ATK</option><option>DEF</option>
+        <option>Tỷ lệ bạo kích</option><option>Sát thương bạo kích</option>
+        <option>Hiệu quả nạp nguyên tố</option><option>Tinh thông nguyên tố</option>
+        <option>Bonus sát thương Hỏa</option><option>Bonus sát thương Thủy</option>
+        <option>Bonus sát thương Phong</option><option>Bonus sát thương Lôi</option>
+        <option>Bonus sát thương Thảo</option><option>Bonus sát thương Băng</option>
+        <option>Bonus sát thương Nham</option><option>Bonus sát thương vật lý</option>
+        <option>Bonus chữa trị</option>
+      </select>
+      <input id="artifactLevel" type="number" min="0" max="20" value="0" placeholder="Cấp +0 đến +20">
+    </div>
+    <div style="margin-top:10px">
+      <input id="artifactSubs" placeholder="Chỉ số phụ (VD: Tỷ lệ bạo kích 3.5%, ATK 19)">
+    </div>
+    <div class="row" style="margin-top:10px">
+      <select id="artifactRarity">
+        <option value="5">5 sao</option><option value="4">4 sao</option>
+        <option value="3">3 sao</option><option value="2">2 sao</option>
+        <option value="1">1 sao</option>
+      </select>
+      <button onclick="addArtifact()">Thêm thánh di vật</button>
+    </div>
+  </div>
+  <div class="panel">
+    <h2>Thánh di vật của bạn</h2>
+    <div class="row">
+      <input id="artifactSearch" placeholder="Tìm tên bộ..." oninput="renderArtifacts()">
+      <select id="artifactFilterSlot" onchange="renderArtifacts()">
+        <option value="">Tất cả vị trí</option>
+        <option>Hoa</option><option>Lông</option><option>Đồng hồ</option>
+        <option>Ly</option><option>Nón</option>
+      </select>
+    </div>
+    <div id="artifactList"></div>
+  </div>
+</section>
+
+<div class="footer">
+  Fan project, không liên kết với HoYoverse. Dữ liệu lưu trên thiết bị hiện tại.
 </div>
-<footer>Fan-made tool · Không liên kết HoYoverse</footer>
+</div>
 
 <script>
-const BASE="https://genshin-api.deve.sh";
+const KEY={
+ chars:"gio_owned",teams:"gio_teams",
+ weapons:"gio_weapons",artifacts:"gio_artifacts"
+};
 
-let chars=[],weaponsData=[],artifactSets=[];
-let ownedChars=JSON.parse(localStorage.getItem("gio_owned")||"[]");
-let ownedWeapons=JSON.parse(localStorage.getItem("gio_weapon_inventory")||"[]");
-let ownedSets=JSON.parse(localStorage.getItem("gio_owned_sets")||"[]");
-let artifactItems=JSON.parse(localStorage.getItem("gio_artifact_items")||"[]");
-let teams=JSON.parse(localStorage.getItem("gio_teams")||"[]");
-let teamNow=[null,null,null,null];
-
-const elementVN={Pyro:"Hỏa",Hydro:"Thủy",Anemo:"Phong",Electro:"Lôi",Cryo:"Băng",Geo:"Nham",Dendro:"Thảo"};
-const weaponVN={Sword:"Kiếm đơn",Claymore:"Trọng kiếm",Polearm:"Thương",Catalyst:"Pháp khí",Bow:"Cung"};
-const pieceVN={flower:"Hoa",plume:"Lông vũ",sands:"Đồng hồ",goblet:"Ly",circlet:"Nón"};
-
-function safe(x){return String(x??"").replace(/[&<>"']/g,s=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[s]))}
-function save(k,v){localStorage.setItem(k,JSON.stringify(v))}
-function page(id){
- document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
- document.querySelectorAll(".nav").forEach(x=>x.classList.remove("active"));
- document.getElementById(id).classList.add("active");
- document.querySelector('[data-page="'+id+'"]').classList.add("active");
- if(id==="teams")renderTeam();
+function getData(key,def=[]){
+ try{return JSON.parse(localStorage.getItem(key))||def}
+ catch{return def}
 }
-document.querySelectorAll(".nav").forEach(b=>b.onclick=()=>page(b.dataset.page));
-
-async function getJSON(url){
- const r=await fetch(url);
- if(!r.ok)throw new Error("HTTP "+r.status);
- return r.json();
-}
-function unpack(data,key){
- if(Array.isArray(data))return data;
- return data?.[key]||data?.[key.slice(0,-1)]||[];
+function setData(key,value){
+ localStorage.setItem(key,JSON.stringify(value))
 }
 
-async function loadAll(){
- const status=document.getElementById("status");
- status.textContent="Đang tải dữ liệu nhân vật, vũ khí và thánh di vật...";
+let owned=getData(KEY.chars,[]);
+let teams=getData(KEY.teams,[]);
+let weapons=getData(KEY.weapons,[]);
+let artifacts=getData(KEY.artifacts,[]);
+let characters=[];
+
+const vi={
+ "Amber":"Amber","Barbara":"Barbara","Bennett":"Bennett",
+ "Diluc":"Diluc","Jean":"Jean","Kaeya":"Kaeya","Lisa":"Lisa",
+ "Mona":"Mona","Qiqi":"Qiqi","Razor":"Razor","Venti":"Venti",
+ "Xiangling":"Hương Lăng","Xingqiu":"Hành Thu","Chongyun":"Trùng Vân",
+ "Fischl":"Fischl","Klee":"Klee","Sucrose":"Sucrose",
+ "Diona":"Diona","Tartaglia":"Childe","Zhongli":"Trung Ly",
+ "Xiao":"Tiêu","Ganyu":"Cam Vũ","Hu Tao":"Hồ Đào",
+ "Keqing":"Keqing","Albedo":"Albedo","Eula":"Eula",
+ "Shenhe":"Thân Hạc","Yelan":"Yelan","Nahida":"Nahida",
+ "Raiden Shogun":"Raiden Shogun","Kamisato Ayaka":"Ayaka",
+ "Kamisato Ayato":"Ayato","Kaedehara Kazuha":"Kazuha",
+ "Arataki Itto":"Itto","Yoimiya":"Yoimiya","Kokomi":"Kokomi",
+ "Thoma":"Thoma","Sayu":"Sayu","Gorou":"Gorou","Yun Jin":"Vân Cẩm",
+ "Kuki Shinobu":"Kuki Shinobu","Heizou":"Heizou",
+ "Tighnari":"Tighnari","Cyno":"Cyno","Nilou":"Nilou",
+ "Layla":"Layla","Faruzan":"Faruzan","Wanderer":"Kẻ Lang Thang",
+ "Alhaitham":"Alhaitham","Dehya":"Dehya","Baizhu":"Baizhu",
+ "Kirara":"Kirara","Lynette":"Lynette","Lyney":"Lyney",
+ "Freminet":"Freminet","Neuvillette":"Neuvillette","Wriothesley":"Wriothesley",
+ "Furina":"Furina","Charlotte":"Charlotte","Navia":"Navia",
+ "Chevreuse":"Chevreuse","Gaming":"Gaming","Xianyun":"Tiên Vân",
+ "Chiori":"Chiori","Arlecchino":"Arlecchino","Clorinde":"Clorinde",
+ "Sigewinne":"Sigewinne","Emilie":"Emilie","Kinich":"Kinich",
+ "Mualani":"Mualani","Kachina":"Kachina","Xilonen":"Xilonen",
+ "Chasca":"Chasca","Ororon":"Ororon","Citlali":"Citlali",
+ "Mavuika":"Mavuika","Lan Yan":"Lan Yan","Yumemizuki Mizuki":"Mizuki",
+ "Iansan":"Iansan","Varesa":"Varesa","Escoffier":"Escoffier",
+ "Ifa":"Ifa","Skirk":"Skirk","Dahlia":"Dahlia"
+};
+
+function viName(n){return vi[n]||n}
+function mapElement(e){
+ const m={
+ Pyro:"Hỏa",Hydro:"Thủy",Anemo:"Phong",Electro:"Lôi",
+ Dendro:"Thảo",Cryo:"Băng",Geo:"Nham",
+ Fire:"Hỏa",Water:"Thủy",Wind:"Phong",Ice:"Băng",Rock:"Nham",Grass:"Thảo"
+ };
+ return m[e]||e||"Chưa rõ";
+}
+function mapWeapon(w){
+ const m={"Sword":"Kiếm đơn","Claymore":"Kiếm trọng",
+ "Polearm":"Giáo","Bow":"Cung","Catalyst":"Pháp khí",
+ "Sword":"Kiếm đơn"};
+ return m[w]||w||"Chưa rõ";
+}
+function slug(n){
+ return n.toLowerCase().replace(/[^a-z0-9 ]/g,"").replaceAll(" ","-");
+}
+function esc(s){
+ return String(s??"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+async function loadCharacters(){
+ const status=document.getElementById("loadStatus");
+ status.textContent="Đang tải danh sách nhân vật...";
  try{
-  const [c,w,a]=await Promise.all([
-   getJSON(BASE+"/characters?details=true"),
-   getJSON(BASE+"/weapons?details=true"),
-   getJSON(BASE+"/artifacts?details=true")
-  ]);
-  chars=unpack(c,"characters");
-  weaponsData=unpack(w,"weapons");
-  artifactSets=unpack(a,"artifacts");
-
-  status.textContent=`Tải thành công: ${chars.length} nhân vật · ${weaponsData.length} vũ khí · ${artifactSets.length} bộ thánh di vật.`;
+  const url="https://genshin-db-api.vercel.app/api/v5/characters?query=names&matchCategories=true&queryLanguages=vietnamese";
+  const r=await fetch(url);
+  if(!r.ok)throw new Error("API lỗi");
+  const data=await r.json();
+  let names=Array.isArray(data)?data:
+    Array.isArray(data.names)?data.names:
+    Array.isArray(data.result)?data.result:
+    Object.keys(data);
+  names=names.map(x=>typeof x==="string"?x:(x.name||x.Name||""))
+    .filter(Boolean);
+  names=names.filter(n=>!n.includes("Traveler")&&!n.includes("旅行者"));
+  if(names.length<20)throw new Error("Dữ liệu không đầy đủ");
+  characters=names.map(n=>({
+   name:n,display:viName(n),element:"",weapon:"",rarity:5
+  }));
+  status.textContent="Đã tải "+characters.length+
+    " tên nhân vật từ nguồn dữ liệu. Một số tên có thể chưa có bản dịch Việt hóa.";
  }catch(e){
-  status.innerHTML="Không thể tải dữ liệu từ API. Hãy thử nút tải lại sau. Lỗi: "+safe(e.message);
+  characters=fallbackCharacters();
+  status.textContent="Không tải được danh sách đầy đủ từ nguồn trực tuyến. Đang dùng danh sách dự phòng; bạn vẫn sử dụng được các chức năng khác.";
  }
- renderAll();
+ renderChars();renderFixedSelect();renderStats();
+}
+function fallbackCharacters(){
+ const names=[
+ "Amber","Barbara","Bennett","Diluc","Jean","Kaeya","Lisa","Mona","Qiqi",
+ "Razor","Venti","Xiangling","Xingqiu","Chongyun","Fischl","Klee","Sucrose",
+ "Diona","Tartaglia","Zhongli","Xiao","Ganyu","Hu Tao","Keqing","Albedo",
+ "Eula","Shenhe","Yelan","Nahida","Raiden Shogun","Kamisato Ayaka",
+ "Kamisato Ayato","Kaedehara Kazuha","Arataki Itto","Yoimiya","Kokomi",
+ "Thoma","Sayu","Gorou","Yun Jin","Kuki Shinobu","Heizou","Tighnari",
+ "Cyno","Nilou","Layla","Faruzan","Wanderer","Alhaitham","Dehya","Baizhu",
+ "Kirara","Lynette","Lyney","Freminet","Neuvillette","Wriothesley","Furina",
+ "Charlotte","Navia","Chevreuse","Gaming","Xianyun","Chiori","Arlecchino",
+ "Clorinde","Sigewinne","Emilie","Kinich","Mualani","Kachina","Xilonen",
+ "Chasca","Ororon","Citlali","Mavuika","Lan Yan","Iansan","Varesa",
+ "Escoffier","Ifa","Skirk","Dahlia"
+ ];
+ return names.map(n=>({name:n,display:viName(n),element:"",weapon:"",rarity:5}));
 }
 
-function renderAll(){
- renderChars();renderWeapons();renderArtifactSets();renderArtifactInventory();
- renderHome();renderTeam();renderSetSelect();stats();
+function showTab(id,btn){
+ document.querySelectorAll(".tab").forEach(x=>x.classList.add("hidden"));
+ document.getElementById(id).classList.remove("hidden");
+ document.querySelectorAll("#nav button").forEach(x=>x.classList.remove("active"));
+ btn.classList.add("active");
+ renderStats();
 }
-
-function imgChar(c){return c.img?.portrait||c.img?.card||c.img?.icon||""}
-function imgWeapon(w){return w.img?.icon||w.img?.icon-awaken||""}
-function imgArtifact(a){return a.img||a.icon||""}
-
 function renderChars(){
- const q=(document.getElementById("cq")?.value||"").toLowerCase();
- const e=document.getElementById("ce")?.value||"";
- const w=document.getElementById("cw")?.value||"";
- const r=document.getElementById("cr")?.value||"";
- const list=chars.filter(c=>(c.name||"").toLowerCase().includes(q)&&(!e||c.vision===e)&&(!w||c.weapon===w)&&(!r||c.rarity==r));
- const grid=document.getElementById("charGrid");grid.innerHTML="";
+ const grid=document.getElementById("charGrid");
+ const search=document.getElementById("charSearch").value.toLowerCase();
+ const element=document.getElementById("charElement").value;
+ const weapon=document.getElementById("charWeapon").value;
+ const ownedFilter=document.getElementById("charOwned").value;
+ const list=characters.filter(c=>{
+  const name=(c.display+" "+c.name).toLowerCase().includes(search);
+  const e=!element||c.element===element;
+  const w=!weapon||c.weapon===weapon;
+  const o=owned.includes(c.name);
+  const f=!ownedFilter||(ownedFilter==="yes"?o:!o);
+  return name&&e&&w&&f;
+ });
+ grid.innerHTML=list.map(c=>{
+  const is=owned.includes(c.name);
+  return `<div class="char ${is?"owned":""}" onclick="toggleOwned('${esc(c.name)}')">
+   ${is?'<span class="mark">✓</span>':''}
+   <div class="name">${esc(c.display)}</div>
+   <div class="info">${esc(c.element||"Nguyên tố chưa cập nhật")}</div>
+   <div class="info">${esc(c.weapon||"Vũ khí chưa cập nhật")}</div>
+   <div class="info">${is?"Đã sở hữu":"Nhấn để đánh dấu"}</div>
+  </div>`;
+ }).join("");
+}
+function toggleOwned(n){
+ if(owned.includes(n))owned=owned.filter(x=>x!==n);
+ else owned.push(n);
+ setData(KEY.chars,owned);renderChars();renderFixedSelect();renderStats();
+}
+function selectFiltered(value){
+ const search=document.getElementById("charSearch").value.toLowerCase();
+ const e=document.getElementById("charElement").value;
+ const w=document.getElementById("charWeapon").value;
+ const list=characters.filter(c=>
+  (c.display+" "+c.name).toLowerCase().includes(search)&&
+  (!e||c.element===e)&&(!w||c.weapon===w)
+ );
  list.forEach(c=>{
-  const key=c.key||c.name;
-  const own=ownedChars.includes(key);
-  const card=document.createElement("div");card.className="card"+(own?" owned":"");
-  card.onclick=()=>toggleChar(key);
-  card.innerHTML=`${own?'<span class="badge">✓ Sở hữu</span>':''}<img src="${imgChar(c)}" onerror="this.style.display='none'"><div class="card-info"><strong>${safe(c.name)}</strong><small>${elementVN[c.vision]||c.vision} · ${weaponVN[c.weapon]||c.weapon}</small><div>${"★".repeat(c.rarity||4)}</div></div>`;
-  grid.appendChild(card);
+  if(value&&!owned.includes(c.name))owned.push(c.name);
+  if(!value)owned=owned.filter(x=>x!==c.name);
  });
- document.getElementById("charCount").textContent=ownedChars.length;
+ setData(KEY.chars,owned);renderChars();renderStats();renderFixedSelect();
 }
-function toggleChar(key){
- ownedChars=ownedChars.includes(key)?ownedChars.filter(x=>x!==key):[...ownedChars,key];
- save("gio_owned",ownedChars);renderAll();
+function clearOwned(){
+ if(!confirm("Bạn có chắc muốn bỏ chọn toàn bộ nhân vật?"))return;
+ owned=[];setData(KEY.chars,owned);renderChars();renderStats();renderFixedSelect();
 }
-function selectChars(v){
- const q=(document.getElementById("cq").value||"").toLowerCase(),e=document.getElementById("ce").value,w=document.getElementById("cw").value,r=document.getElementById("cr").value;
- const list=chars.filter(c=>(c.name||"").toLowerCase().includes(q)&&(!e||c.vision===e)&&(!w||c.weapon===w)&&(!r||c.rarity==r));
- list.forEach(c=>{const key=c.key||c.name;if(v&&!ownedChars.includes(key))ownedChars.push(key);if(!v)ownedChars=ownedChars.filter(x=>x!==key)});
- save("gio_owned",ownedChars);renderAll();
+function renderStats(){
+ document.getElementById("statChar").textContent=owned.length;
+ document.getElementById("statWeapon").textContent=weapons.length;
+ document.getElementById("statArtifact").textContent=artifacts.length;
+ document.getElementById("statTeam").textContent=teams.length;
 }
 
-function renderWeapons(){
- const q=(document.getElementById("wq")?.value||"").toLowerCase();
- const type=document.getElementById("wt")?.value||"";
- const rarity=document.getElementById("wr")?.value||"";
- const ownFilter=document.getElementById("wo")?.value||"";
- const list=weaponsData.filter(w=>(w.name||"").toLowerCase().includes(q)&&(!type||w.type===type)&&(!rarity||w.rarity==rarity)&&(!ownFilter||(ownFilter==="yes" ? ownedWeapons.some(x=>x.key===w.key):!ownedWeapons.some(x=>x.key===w.key))));
- const grid=document.getElementById("weaponGrid");grid.innerHTML="";
- list.forEach(w=>{
-  const own=ownedWeapons.some(x=>x.key===w.key);
-  const card=document.createElement("div");card.className="card"+(own?" owned":"");
-  card.onclick=()=>toggleWeapon(w);
-  card.innerHTML=`${own?'<span class="badge">✓ Có</span>':''}<img src="${imgWeapon(w)}" onerror="this.style.display='none'"><div class="card-info"><strong>${safe(w.name)}</strong><small>${weaponVN[w.type]||w.type} · ${w.rarity}★</small><small>${safe(w.sub_stat||"")}</small></div>`;
-  grid.appendChild(card);
- });
-}
-function toggleWeapon(w){
- const existing=ownedWeapons.find(x=>x.key===w.key);
- if(existing)ownedWeapons=ownedWeapons.filter(x=>x.key!==w.key);
- else ownedWeapons.push({key:w.key,name:w.name,rarity:w.rarity,type:w.type,level:1,refinement:1,img:imgWeapon(w)});
- save("gio_weapon_inventory",ownedWeapons);renderAll();
-}
-function renderWeaponInventory(){
- const area=document.getElementById("weaponInventory");area.innerHTML="";
- ownedWeapons.forEach((w,i)=>{
-  const row=document.createElement("div");row.className="item-row";
-  row.innerHTML=`<img src="${w.img||""}"><strong>${safe(w.name)}</strong> ${w.rarity}★
-  <label>Cấp <input type="number" min="1" max="90" value="${w.level||1}" style="width:75px" onchange="editWeapon(${i},'level',this.value)"></label>
-  <label>Tinh luyện <input type="number" min="1" max="5" value="${w.refinement||1}" style="width:65px" onchange="editWeapon(${i},'refinement',this.value)"></label>
-  <button onclick="toggleWeaponByKey('${w.key}')">Bỏ sở hữu</button>`;
-  area.appendChild(row);
- });
- if(!ownedWeapons.length)area.innerHTML='<div class="empty">Bạn chưa nhập vũ khí.</div>';
-}
-function editWeapon(i,k,v){ownedWeapons[i][k]=Number(v);save("gio_weapon_inventory",ownedWeapons);stats()}
-function toggleWeaponByKey(key){ownedWeapons=ownedWeapons.filter(w=>w.key!==key);save("gio_weapon_inventory",ownedWeapons);renderAll()}
-
-function renderArtifactSets(){
- const q=(document.getElementById("aq")?.value||"").toLowerCase();
- const rarity=document.getElementById("ar")?.value||"";
- const ownFilter=document.getElementById("ao")?.value||"";
- const list=artifactSets.filter(a=>(a.name||"").toLowerCase().includes(q)&&(!rarity||a.rarity==rarity)&&(!ownFilter||(ownFilter==="yes"?ownedSets.includes(a.key):!ownedSets.includes(a.key))));
- const grid=document.getElementById("artifactGrid");grid.innerHTML="";
- list.forEach(a=>{
-  const own=ownedSets.includes(a.key);
-  const card=document.createElement("div");card.className="card"+(own?" owned":"");
-  card.onclick=()=>toggleSet(a.key);
-  card.innerHTML=`${own?'<span class="badge">✓ Có bộ</span>':''}<img src="${imgArtifact(a)}" onerror="this.style.display='none'"><div class="card-info"><strong>${safe(a.name)}</strong><small>${a.rarity||5}★</small><small>${safe(a.bonus?.["2pc"]||"")}</small></div>`;
-  grid.appendChild(card);
- });
-}
-function toggleSet(key){
- ownedSets=ownedSets.includes(key)?ownedSets.filter(x=>x!==key):[...ownedSets,key];
- save("gio_owned_sets",ownedSets);renderAll();
-}
-function renderSetSelect(){
- const s=document.getElementById("artifactSet");if(!s)return;
- s.innerHTML=artifactSets.map(a=>`<option value="${a.key}">${safe(a.name)}</option>`).join("");
-}
-function addArtifact(){
- const key=document.getElementById("artifactSet").value;
- const set=artifactSets.find(a=>a.key===key);
- if(!set){alert("Chưa tải được danh sách bộ thánh di vật.");return}
- const piece=document.getElementById("artifactPiece").value;
- const main=document.getElementById("artifactMain").value;
- const level=Number(document.getElementById("artifactLevel").value||0);
- const sub=document.getElementById("artifactSub").value;
- artifactItems.push({id:Date.now(),key,name:set.name,piece,main,level,sub,rarity:set.rarity||5});
- save("gio_artifact_items",artifactItems);
- document.getElementById("artifactLevel").value="";
- document.getElementById("artifactSub").value="";
- renderAll();
-}
-function renderArtifactInventory(){
- const area=document.getElementById("artifactInventory");area.innerHTML="";
- artifactItems.forEach((a,i)=>{
-  const row=document.createElement("div");row.className="item-row";
-  row.innerHTML=`<strong>${safe(a.name)}</strong> · ${pieceVN[a.piece]} · ${a.rarity}★ · +${a.level}
-  <span>${safe(a.main||"Chưa nhập chỉ số chính")}</span>
-  <span>${safe(a.sub||"")}</span>
-  <button onclick="removeArtifact(${i})">Xóa</button>`;
-  area.appendChild(row);
- });
- if(!artifactItems.length)area.innerHTML='<div class="empty">Bạn chưa nhập món thánh di vật nào.</div>';
-}
-function removeArtifact(i){artifactItems.splice(i,1);save("gio_artifact_items",artifactItems);renderAll()}
-
-function renderHome(){
- const cg=document.getElementById("homeCharacters");cg.innerHTML="";
- chars.filter(c=>ownedChars.includes(c.key||c.name)).slice(0,12).forEach(c=>{
-  const card=document.createElement("div");card.className="card";
-  card.innerHTML=`<img src="${imgChar(c)}" onerror="this.style.display='none'"><div class="card-info"><strong>${safe(c.name)}</strong></div>`;
-  cg.appendChild(card);
- });
- if(!ownedChars.length)cg.innerHTML='<div class="empty">Chưa đánh dấu nhân vật.</div>';
- const wg=document.getElementById("homeWeapons");wg.innerHTML=ownedWeapons.slice(0,10).map(w=>`<div class="item-row"><img src="${w.img||""}">${safe(w.name)} · Cấp ${w.level}</div>`).join("")||'<div class="empty">Chưa có vũ khí.</div>';
- const ag=document.getElementById("homeArtifacts");ag.innerHTML=artifactItems.slice(0,10).map(a=>`<div class="item-row">${safe(a.name)} · ${pieceVN[a.piece]} · +${a.level}</div>`).join("")||'<div class="empty">Chưa có thánh di vật.</div>';
-}
-function stats(){
- document.getElementById("sChar").textContent=ownedChars.length;
- document.getElementById("sWeapon").textContent=ownedWeapons.length;
- document.getElementById("sArtifact").textContent=artifactItems.length;
- document.getElementById("sTeam").textContent=teams.length;
- renderWeaponInventory();
-}
-
-function renderTeam(){
- const grid=document.getElementById("teamSlots");grid.innerHTML="";
- const available=chars.filter(c=>ownedChars.includes(c.key||c.name));
- for(let i=0;i<4;i++){
-  const slot=document.createElement("div");slot.className="slot";
-  const selected=chars.find(c=>(c.key||c.name)===teamNow[i]);
-  slot.innerHTML=`${selected?`<img src="${imgChar(selected)}"><br>${safe(selected.name)}`:"Vị trí "+(i+1)}
-  <select onchange="teamNow[${i}]=this.value||null;renderTeam()"><option value="">Chọn nhân vật</option>${available.map(c=>`<option value="${c.key||c.name}" ${teamNow[i]===(c.key||c.name)?"selected":""}>${safe(c.name)}</option>`).join("")}</select>`;
-  grid.appendChild(slot);
- }
- const fixed=document.getElementById("fixed");
- fixed.innerHTML='<option value="">Chọn nhân vật</option>'+available.map(c=>`<option value="${c.key||c.name}">${safe(c.name)}</option>`).join("");
- renderSavedTeams();
+function renderTeamSlots(){
+ const el=document.getElementById("teamSlots");
+ const options=owned.map(n=>`<option value="${esc(n)}">${esc(viName(n))}</option>`).join("");
+ el.innerHTML=[0,1,2,3].map((i)=>`
+ <div class="team-slot">
+ <label>Vị trí ${i+1}</label>
+ <select id="slot${i}">
+ <option value="">-- Chọn nhân vật --</option>${options}
+ </select>
+ </div>`).join("");
 }
 function saveTeam(){
- if(teamNow.filter(Boolean).length!==4){alert("Chọn đủ 4 nhân vật nhé.");return}
- const name=prompt("Tên đội hình?","Đội mới");if(!name)return;
- teams.push({id:Date.now(),name,characters:[...teamNow]});save("gio_teams",teams);renderSavedTeams();stats();
+ const chars=[0,1,2,3].map(i=>document.getElementById("slot"+i).value).filter(Boolean);
+ if(chars.length<1){alert("Bạn hãy chọn ít nhất 1 nhân vật.");return}
+ if(new Set(chars).size!==chars.length){alert("Không chọn trùng nhân vật nhé.");return}
+ const name=document.getElementById("teamName").value.trim()||"Đội hình "+(teams.length+1);
+ teams.push({id:Date.now(),name,chars});
+ setData(KEY.teams,teams);renderTeams();renderStats();
+ alert("Đã lưu đội hình!");
 }
-function clearTeam(){teamNow=[null,null,null,null];renderTeam()}
-function suggest(){
- const key=document.getElementById("fixed").value;
- if(!key){alert("Chọn nhân vật cố định trước.");return}
- const others=chars.filter(c=>ownedChars.includes(c.key||c.name)&&(c.key||c.name)!==key).slice(0,3);
- if(others.length<3){alert("Cần sở hữu tối thiểu 4 nhân vật.");return}
- const result=[key,...others.map(c=>c.key||c.name)];
- const area=document.getElementById("suggestion");area.innerHTML="";
- result.forEach(k=>{
-  const c=chars.find(x=>(x.key||x.name)===k);
-  const slot=document.createElement("div");slot.className="slot";
-  slot.innerHTML=`<img src="${imgChar(c)}"><br>${safe(c.name)}`;
-  area.appendChild(slot);
+function renderTeams(){
+ const el=document.getElementById("savedTeams");
+ if(!teams.length){el.innerHTML='<p class="muted">Bạn chưa lưu đội hình nào.</p>';return}
+ el.innerHTML=teams.map(t=>`
+ <div class="item">
+  <div class="item-title">${esc(t.name)}</div>
+  <div>${t.chars.map(n=>`<span class="badge">${esc(viName(n))}</span>`).join("")}</div>
+  <div class="row" style="margin-top:8px">
+   <button class="secondary small" onclick="loadTeam(${t.id})">Tải đội hình</button>
+   <button class="danger small" onclick="deleteTeam(${t.id})">Xóa</button>
+  </div>
+ </div>`).join("");
+}
+function loadTeam(id){
+ const t=teams.find(x=>x.id===id);if(!t)return;
+ renderTeamSlots();
+ t.chars.forEach((n,i)=>{
+  if(i<4&&document.getElementById("slot"+i))
+   document.getElementById("slot"+i).value=n;
  });
- const b=document.createElement("button");b.textContent="Lưu đội gợi ý";
- b.onclick=()=>{const name=prompt("Tên đội?","Đội quanh "+chars.find(c=>(c.key||c.name)===key).name);if(!name)return;teams.push({id:Date.now(),name,characters:result});save("gio_teams",teams);renderSavedTeams();stats()};
- area.appendChild(b);
+ document.getElementById("teamName").value=t.name;
+ document.querySelector('#nav button:nth-child(3)').click();
 }
-function renderSavedTeams(){
- const area=document.getElementById("teamsSaved");if(!area)return;
- area.innerHTML=teams.map(t=>`<div class="item-row"><strong>${safe(t.name)}</strong> · ${t.characters.map(k=>safe(chars.find(c=>(c.key||c.name)===k)?.name||k)).join(" / ")} <button onclick="deleteTeam(${t.id})">Xóa</button></div>`).join("")||'<div class="empty">Chưa lưu đội.</div>';
+function deleteTeam(id){
+ if(!confirm("Xóa đội hình này?"))return;
+ teams=teams.filter(t=>t.id!==id);setData(KEY.teams,teams);renderTeams();renderStats();
 }
-function deleteTeam(id){teams=teams.filter(t=>t.id!==id);save("gio_teams",teams);renderSavedTeams();stats()}
 
-loadAll();
+function renderFixedSelect(){
+ const el=document.getElementById("fixedChar");
+ el.innerHTML=owned.map(n=>`<option value="${esc(n)}">${esc(viName(n))}</option>`).join("");
+ if(!owned.length)el.innerHTML='<option value="">Bạn chưa chọn nhân vật nào</option>';
+}
+function recommendTeam(){
+ const fixed=document.getElementById("fixedChar").value;
+ if(!fixed){alert("Bạn hãy đánh dấu nhân vật sở hữu trước.");return}
+ const others=owned.filter(n=>n!==fixed);
+ if(!others.length){document.getElementById("recommendResult").innerHTML="Bạn cần sở hữu thêm nhân vật để gợi ý.";return}
+ const chosen=others.slice(0,3);
+ document.getElementById("recommendResult").innerHTML=`
+ <div class="item">
+ <h3>Đội hình tham khảo</h3>
+ <div>${[fixed,...chosen].map(n=>`<span class="badge">${esc(viName(n))}</span>`).join("")}</div>
+ <p class="muted">Lưu ý: bản hiện tại gợi ý dựa trên danh sách nhân vật bạn sở hữu, chưa phân tích chuyên sâu phản ứng nguyên tố, kỹ năng, chỉ số hay meta.</p>
+ <button onclick="saveSuggested('${esc(fixed)}','${chosen.map(esc).join('|')}')">Lưu đội hình này</button>
+ </div>`;
+}
+function saveSuggested(fixed,others){
+ const chars=[fixed,...others.split("|").filter(Boolean)].slice(0,4);
+ teams.push({id:Date.now(),name:"Đội quanh "+viName(fixed),chars});
+ setData(KEY.teams,teams);renderTeams();renderStats();alert("Đã lưu đội hình!");
+}
+
+function addWeapon(){
+ const name=document.getElementById("weaponName").value.trim();
+ if(!name){alert("Hãy nhập tên vũ khí.");return}
+ weapons.push({
+  id:Date.now(),name,type:document.getElementById("weaponType").value,
+  rarity:Number(document.getElementById("weaponRarity").value),
+  level:Number(document.getElementById("weaponLevel").value)||1,
+  refine:Number(document.getElementById("weaponRefine").value)||1
+ });
+ setData(KEY.weapons,weapons);
+ document.getElementById("weaponName").value="";
+ renderWeapons();renderStats();
+}
+function renderWeapons(){
+ const el=document.getElementById("weaponList");
+ if(!weapons.length){el.innerHTML='<p class="muted">Kho vũ khí trống.</p>';return}
+ el.innerHTML=weapons.map(w=>`
+ <div class="item">
+  <div class="item-title">${esc(w.name)}</div>
+  <span class="badge">${esc(w.type)}</span><span class="badge">${w.rarity} sao</span>
+  <p>Cấp ${w.level} · Tinh luyện ${w.refine}</p>
+  <div class="row">
+   <button class="secondary small" onclick="editWeapon(${w.id})">Sửa</button>
+   <button class="danger small" onclick="deleteWeapon(${w.id})">Xóa</button>
+  </div>
+ </div>`).join("");
+}
+function editWeapon(id){
+ const w=weapons.find(x=>x.id===id);if(!w)return;
+ const level=prompt("Nhập cấp vũ khí (1-90):",w.level);
+ if(level===null)return;
+ const refine=prompt("Nhập tinh luyện (1-5):",w.refine);
+ if(refine===null)return;
+ w.level=Math.max(1,Math.min(90,Number(level)||1));
+ w.refine=Math.max(1,Math.min(5,Number(refine)||1));
+ setData(KEY.weapons,weapons);renderWeapons();
+}
+function deleteWeapon(id){
+ if(!confirm("Xóa vũ khí này?"))return;
+ weapons=weapons.filter(x=>x.id!==id);setData(KEY.weapons,weapons);renderWeapons();renderStats();
+}
+
+function addArtifact(){
+ const set=document.getElementById("artifactSet").value.trim();
+ if(!set){alert("Hãy nhập tên bộ thánh di vật.");return}
+ artifacts.push({
+  id:Date.now(),set,slot:document.getElementById("artifactSlot").value,
+  main:document.getElementById("artifactMain").value,
+  level:Number(document.getElementById("artifactLevel").value)||0,
+  subs:document.getElementById("artifactSubs").value.trim(),
+  rarity:Number(document.getElementById("artifactRarity").value)
+ });
+ setData(KEY.artifacts,artifacts);
+ document.getElementById("artifactSet").value="";
+ document.getElementById("artifactSubs").value="";
+ renderArtifacts();renderStats();
+}
+function renderArtifacts(){
+ const el=document.getElementById("artifactList");
+ const search=document.getElementById("artifactSearch").value.toLowerCase();
+ const slot=document.getElementById("artifactFilterSlot").value;
+ const list=artifacts.filter(a=>a.set.toLowerCase().includes(search)&&(!slot||a.slot===slot));
+ if(!list.length){el.innerHTML='<p class="muted">Không tìm thấy thánh di vật.</p>';return}
+ el.innerHTML=list.map(a=>`
+ <div class="item">
+  <div class="item-title">${esc(a.set)}</div>
+  <span class="badge">${esc(a.slot)}</span><span class="badge">${a.rarity} sao</span>
+  <p>Cấp +${a.level} · Chỉ số chính: ${esc(a.main||"Chưa nhập")}</p>
+  <small>Chỉ số phụ: ${esc(a.subs||"Chưa nhập")}</small>
+  <div class="row" style="margin-top:8px">
+   <button class="secondary small" onclick="editArtifact(${a.id})">Sửa cấp</button>
+   <button class="danger small" onclick="deleteArtifact(${a.id})">Xóa</button>
+  </div>
+ </div>`).join("");
+}
+function editArtifact(id){
+ const a=artifacts.find(x=>x.id===id);if(!a)return;
+ const level=prompt("Nhập cấp thánh di vật (0-20):",a.level);
+ if(level===null)return;
+ a.level=Math.max(0,Math.min(20,Number(level)||0));
+ setData(KEY.artifacts,artifacts);renderArtifacts();
+}
+function deleteArtifact(id){
+ if(!confirm("Xóa thánh di vật này?"))return;
+ artifacts=artifacts.filter(x=>x.id!==id);
+ setData(KEY.artifacts,artifacts);renderArtifacts();renderStats();
+}
+
+function exportData(){
+ const data={characters:owned,teams,weapons,artifacts};
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");a.href=url;a.download="genshin-build-backup.json";
+ a.click();URL.revokeObjectURL(url);
+}
+function importData(file){
+ const reader=new FileReader();
+ reader.onload=e=>{
+  try{
+   const d=JSON.parse(e.target.result);
+   owned=d.characters||[];teams=d.teams||[];weapons=d.weapons||[];artifacts=d.artifacts||[];
+   setData(KEY.chars,owned);setData(KEY.teams,teams);
+   setData(KEY.weapons,weapons);setData(KEY.artifacts,artifacts);
+   renderAll();alert("Đã khôi phục dữ liệu!");
+  }catch{alert("File sao lưu không hợp lệ.")}
+ };
+ reader.readAsText(file);
+}
+function renderAll(){
+ renderChars();renderTeams();renderWeapons();renderArtifacts();
+ renderTeamSlots();renderFixedSelect();renderStats();
+}
+loadCharacters();
+renderAll();
 </script>
 </body>
 </html>
